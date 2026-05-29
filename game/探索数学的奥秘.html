@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+    <title>🧸 数学游戏厅 🎮</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', '幼圆', sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffe5b9, #c2e9ff, #fbc2d5);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-hub {
+            width: 100%;
+            max-width: 1400px;
+            background-color: rgba(255, 250, 220, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 80px 80px 60px 60px;
+            border: 8px solid white;
+            box-shadow: 0 20px 0 #b3a0d6, 0 30px 30px #f5a3c7;
+            padding: 35px 30px;
+        }
+        .hub-title {
+            text-align: center;
+            font-size: 4rem;
+            font-weight: 800;
+            color: #2d1f4b;
+            text-shadow: 6px 6px 0 #fec47f, 8px 8px 0 #98d6ff;
+            margin-bottom: 10px;
+        }
+        .sub-hub {
+            text-align: center;
+            background: #ffeda5;
+            border-radius: 60px;
+            padding: 10px 30px;
+            display: inline-block;
+            margin: 0 auto 30px;
+            font-size: 2rem;
+            border: 4px solid white;
+            box-shadow: 0 8px 0 #b47ab3;
+        }
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        .game-icon {
+            background: #feeac2;
+            border-radius: 60px 60px 40px 40px;
+            border: 5px solid white;
+            box-shadow: 0 12px 0 #a98bd4, 0 10px 20px #f6b0c6;
+            padding: 25px 10px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .game-icon:hover {
+            transform: scale(1.05);
+            background: #fde59e;
+            box-shadow: 0 12px 0 #c2569e;
+        }
+        .game-icon i {
+            font-size: 5rem;
+            filter: drop-shadow(4px 6px 0 #afd0ff);
+            color: #3f2b6b;
+        }
+        .game-icon span {
+            font-size: 1.8rem;
+            background: #a7d0f0;
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: 3px solid white;
+            color: #1c334f;
+            font-weight: bold;
+        }
+        .game-display {
+            display: none;
+            margin-top: 30px;
+        }
+        .game-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #ecd6ff;
+            border-radius: 100px;
+            padding: 15px 25px;
+            border: 5px solid white;
+            box-shadow: 0 8px 0 #bc86d4;
+            margin-bottom: 25px;
+        }
+        .back-btn {
+            background: #fdafb3;
+            font-size: 2.5rem;
+            padding: 10px 30px;
+            border-radius: 70px;
+            border: 5px solid white;
+            box-shadow: 0 8px 0 #b1515a;
+            cursor: pointer;
+            color: #2b0f1a;
+            transition: 0.05s linear;
+        }
+        .back-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #b1515a;
+        }
+        .game-header h2 {
+            font-size: 2.8rem;
+            color: #2e1d4e;
+            flex: 1;
+        }
+        .game-panel {
+            background: #fff6dc;
+            border-radius: 80px;
+            padding: 30px 25px;
+            border: 6px solid white;
+            box-shadow: 0 18px 0 #c39adb, inset 0 -6px 0 #eed7a6;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        .canvas-area {
+            flex: 1 1 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #e7f3cf;
+            border-radius: 70px;
+            padding: 20px;
+            border: 5px solid #b5d1ff;
+            box-shadow: inset 0 -6px 0 #9bb5e6;
+        }
+        canvas {
+            background: #fcf8e8;
+            border-radius: 60px;
+            border: 5px solid white;
+            box-shadow: 0 12px 0 #b28bbd;
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1/1;
+        }
+        .control-area {
+            flex: 1 1 300px;
+            background: #fee1b5;
+            border-radius: 70px;
+            padding: 25px 20px;
+            border: 5px solid white;
+            box-shadow: 0 12px 0 #d48c5b;
+            display: flex;
+            flex-direction: column;
+        }
+        .slider-group {
+            margin: 20px 0;
+        }
+        .slider-group label {
+            font-size: 1.8rem;
+            color: #2b4f6e;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        input[type=range] {
+            width: 100%;
+            height: 25px;
+            background: #ffcf9a;
+            border-radius: 30px;
+            border: 3px solid white;
+            -webkit-appearance: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 40px;
+            height: 40px;
+            background: #fb5f7c;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 0 #972b42;
+            cursor: pointer;
+        }
+        .value-badge {
+            background: #62c9b1;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-size: 2rem;
+            color: white;
+            border: 4px solid white;
+            box-shadow: 0 7px 0 #368573;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .cute-btn {
+            background: #fca4b5;
+            border: none;
+            font-size: 2rem;
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: 4px solid white;
+            box-shadow: 0 8px 0 #ba5a6b;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.05s;
+        }
+        .cute-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #ba5a6b;
+        }
+        .info-text {
+            background: #fbf0c7;
+            border-radius: 40px;
+            padding: 15px 20px;
+            font-size: 1.6rem;
+            border: 3px dotted #f195b7;
+            color: #2b4b6f;
+            margin-top: 20px;
+        }
+        .game-guide {
+            background: #b5e6ff;
+            border-radius: 40px;
+            padding: 15px 20px;
+            font-size: 1.6rem;
+            border: 3px solid white;
+            color: #1b4b5e;
+            margin-top: 20px;
+            box-shadow: 0 5px 0 #68a5c7;
+        }
+        .footer-animal {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 2.8rem;
+            color: #6d468c;
+        }
+        .highlight {
+            animation: pulse 0.5s ease;
+        }
+        @keyframes pulse {
+            0% { background-color: #fbf0c7; }
+            50% { background-color: #ffe28a; }
+            100% { background-color: #fbf0c7; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-hub">
+    <div class="hub-title">🎪 数学建模游戏厅 · 九合一</div>
+    <div style="text-align: center;"><span class="sub-hub"><i class="fa-regular fa-star"></i> 点图标 玩游戏  <i class="fa-regular fa-star"></i></span></div>
+
+    <!-- 首页图标网格 (9个游戏，排队已删除) -->
+    <div id="menuGrid" class="icon-grid">
+        <div class="game-icon" data-game="game1"><i class="fa-solid fa-fence"></i><span>羊圈</span></div>
+        <div class="game-icon" data-game="game2"><i class="fa-solid fa-paw"></i><span>鸡兔</span></div>
+        <div class="game-icon" data-game="game3"><i class="fa-solid fa-cloud-rain"></i><span>撒豆π</span></div>
+        <div class="game-icon" data-game="game4"><i class="fa-solid fa-shapes"></i><span>多边形</span></div>
+        <div class="game-icon" data-game="game5"><i class="fa-solid fa-coins"></i><span>抛硬币</span></div>
+        <div class="game-icon" data-game="game6"><i class="fa-solid fa-scale-balanced"></i><span>天平</span></div>
+        <div class="game-icon" data-game="game7"><i class="fa-solid fa-bacteria"></i><span>细菌</span></div>
+        <div class="game-icon" data-game="game9"><i class="fa-solid fa-virus"></i><span>传染病</span></div>
+        <div class="game-icon" data-game="game10"><i class="fa-solid fa-fish"></i><span>斐波那契</span></div>
+    </div>
+
+    <!-- 游戏展示区 -->
+    <div id="gameDisplayArea" class="game-display">
+        <div class="game-header">
+            <div class="back-btn" id="backToMenu"><i class="fa-regular fa-arrow-left"></i> 菜单</div>
+            <h2 id="currentGameTitle">羊圈设计师</h2>
+        </div>
+
+        <!-- 游戏1: 羊圈 -->
+        <div id="game1Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame1" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="slider-group"><label><i class="fa-solid fa-ruler"></i> 长 (米) <span id="game1LengthVal">5.0</span></label><input type="range" id="game1Length" min="1" max="9" value="5" step="0.5"></div>
+                <div class="value-badge" id="game1Area">面积 = 25.0 m²</div>
+                <div class="info-text"><i class="fa-regular fa-lightbulb"></i> 篱笆总长20米，长+宽=10</div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 拖动滑块改变长，看看什么时候面积最大？</div>
+            </div>
+        </div>
+
+        <!-- 游戏2: 鸡兔配对数 -->
+        <div id="game2Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame2" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
+                    <div class="value-badge" style="background: #f09b5b;">目标头: <span id="targetHeads">10</span></div>
+                    <div class="value-badge" style="background: #f09b5b;">目标脚: <span id="targetFeet">28</span></div>
+                </div>
+                <div class="slider-group"><label><i class="fa-solid fa-egg"></i> 鸡 <span id="chickenCount">3</span></label><input type="range" id="chickenSlider" min="0" max="10" value="3" step="1"></div>
+                <div class="slider-group"><label><i class="fa-solid fa-rabbit"></i> 兔 <span id="rabbitCount">2</span></label><input type="range" id="rabbitSlider" min="0" max="10" value="2" step="1"></div>
+                <div class="value-badge" id="currentHeadsFeet">头:5 脚:14</div>
+                <div class="info-text" id="matchResult">🐣 调整鸡兔，匹配目标吧！</div>
+                <button class="cute-btn" id="newTargetBtn"><i class="fa-solid fa-dice"></i> 新目标</button>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 拖滑块让鸡兔总数＝目标头，脚数＝目标脚，成功会亮彩！</div>
+            </div>
+        </div>
+
+        <!-- 游戏3: 撒豆π -->
+        <div id="game3Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame3" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="value-badge" id="game3Pi">π ≈ 3.14</div>
+                <div class="value-badge" id="game3Points">豆子: 0</div>
+                <div class="button-group"><button class="cute-btn" id="game3Throw"><i class="fa-solid fa-hand"></i>撒一把</button><button class="cute-btn" id="game3Reset"><i class="fa-solid fa-broom"></i>重来</button></div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 点击“撒一把”，豆子落在圆里越多，π越准！</div>
+            </div>
+        </div>
+
+        <!-- 游戏4: 多边形内角和 -->
+        <div id="game4Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame4" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="slider-group"><label><i class="fa-solid fa-polygon"></i> 边数 <span id="game4Sides">5</span></label><input type="range" id="game4SideSlider" min="3" max="8" value="5" step="1"></div>
+                <div class="value-badge" id="game4AngleSum">内角和 = 540°</div>
+                <div class="info-text">多边形内角和 = (n-2)×180°</div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 拖动边数，看看内角和怎么变？</div>
+            </div>
+        </div>
+
+        <!-- 游戏5: 抛硬币 -->
+        <div id="game5Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame5" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="value-badge" id="game5Stats">正面 0 / 0</div>
+                <div class="button-group"><button class="cute-btn" id="game5Toss"><i class="fa-solid fa-coin"></i>抛一次</button><button class="cute-btn" id="game5Toss10">抛10次</button><button class="cute-btn" id="game5Reset">清零</button></div>
+                <div class="info-text" id="game5Freq">频率: 0.00</div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 抛硬币，正面频率会接近0.5哦！</div>
+            </div>
+        </div>
+
+        <!-- 游戏6: 天平 -->
+        <div id="game6Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame6" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="slider-group"><label><i class="fa-solid fa-weight-hanging"></i> 左砝码 <span id="game6Left">3</span></label><input type="range" id="game6LeftSlider" min="1" max="10" value="3" step="1"></div>
+                <div class="slider-group"><label><i class="fa-solid fa-weight-hanging"></i> 右砝码 <span id="game6Right">3</span></label><input type="range" id="game6RightSlider" min="1" max="10" value="3" step="1"></div>
+                <div class="value-badge" id="game6Balance">⚖️ 平衡！</div>
+                <div class="info-text">左×左臂 = 右×右臂 (臂长固定4:2)</div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 左右放不同数量，天平会向重的一边倾斜～</div>
+            </div>
+        </div>
+
+        <!-- 游戏7: 细菌分裂 -->
+        <div id="game7Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame7" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="slider-group"><label><i class="fa-solid fa-microscope"></i> 初始 <span id="game7Init">1</span></label><input type="range" id="game7InitSlider" min="1" max="10" value="1" step="1"></div>
+                <div class="slider-group"><label><i class="fa-solid fa-clock"></i> 代数 <span id="game7Gen">3</span></label><input type="range" id="game7GenSlider" min="0" max="6" value="3" step="1"></div>
+                <div class="value-badge" id="game7Total">总数 = 8</div>
+                <div class="info-text">每代分裂为2倍 (指数增长)</div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 调初始和代数，看细菌怎么翻倍暴涨！</div>
+            </div>
+        </div>
+
+        <!-- 游戏9: 传染病模型 (原游戏9，排队已删除) -->
+        <div id="game9Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame9" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="slider-group"><label><i class="fa-solid fa-skull"></i> 初始感染 <span id="initialInfected">1</span></label><input type="range" id="infectedSlider" min="1" max="20" value="1" step="1"></div>
+                <div class="slider-group"><label><i class="fa-solid fa-handshake"></i> 传播率 <span id="spreadRate">0.3</span></label><input type="range" id="spreadSlider" min="0.1" max="1" value="0.3" step="0.1"></div>
+                <div class="slider-group"><label><i class="fa-solid fa-heart-circle-check"></i> 恢复率 <span id="recoverRate">0.1</span></label><input type="range" id="recoverSlider" min="0.1" max="1" value="0.1" step="0.1"></div>
+                <div class="value-badge" id="sirDisplay">S:99 I:1 R:0</div>
+                <div class="button-group">
+                    <button class="cute-btn" id="stepSir"><i class="fa-solid fa-forward-step"></i> 模拟一天</button>
+                    <button class="cute-btn" id="resetSir"><i class="fa-solid fa-rotate-left"></i> 重置</button>
+                </div>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 点“模拟一天”，健康(S)可能被感染(I)，感染可能恢复(R)。</div>
+            </div>
+        </div>
+
+        <!-- 游戏10: 斐波那契兔子 -->
+        <div id="game10Panel" class="game-panel" style="display: none;">
+            <div class="canvas-area"><canvas id="canvasGame10" width="320" height="320"></canvas></div>
+            <div class="control-area">
+                <div class="slider-group"><label><i class="fa-solid fa-calendar"></i> 月数 <span id="monthNum">5</span></label><input type="range" id="monthSlider" min="1" max="20" value="5" step="1"></div>
+                <div class="value-badge" id="fibValue">第5月: 5对</div>
+                <div class="info-text" id="fibList">1,1,2,3,5</div>
+                <button class="cute-btn" id="fibReset"><i class="fa-solid fa-rotate-left"></i> 重置</button>
+                <div class="game-guide"><i class="fa-regular fa-hand-point-right"></i> 拖月数，看兔子对数怎么按1,1,2,3,5...增长！</div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-animal"><i class="fa-regular fa-bear"></i> <i class="fa-regular fa-raccoon"></i> <i class="fa-regular fa-owl"></i></div>
+</div>
+
+<script>
+    (function() {
+        // 安全解析整数/浮点数
+        function safeParseInt(val, defaultValue) {
+            if (val === null || val === undefined) return defaultValue;
+            const parsed = parseInt(val, 10);
+            return isNaN(parsed) ? defaultValue : parsed;
+        }
+        function safeParseFloat(val, defaultValue) {
+            if (val === null || val === undefined) return defaultValue;
+            const parsed = parseFloat(val);
+            return isNaN(parsed) ? defaultValue : parsed;
+        }
+
+        // 获取元素
+        const menuGrid = document.getElementById('menuGrid');
+        const displayArea = document.getElementById('gameDisplayArea');
+        const backBtn = document.getElementById('backToMenu');
+        const currentTitle = document.getElementById('currentGameTitle');
+
+        const panels = {
+            game1: document.getElementById('game1Panel'),
+            game2: document.getElementById('game2Panel'),
+            game3: document.getElementById('game3Panel'),
+            game4: document.getElementById('game4Panel'),
+            game5: document.getElementById('game5Panel'),
+            game6: document.getElementById('game6Panel'),
+            game7: document.getElementById('game7Panel'),
+            game9: document.getElementById('game9Panel'),
+            game10: document.getElementById('game10Panel')
+        };
+        const gameNames = {
+            game1: '🐏 羊圈设计师',
+            game2: '🐔🐰 鸡兔配对数',
+            game3: '🎲 撒豆估π',
+            game4: '🔷 多边形内角和',
+            game5: '🪙 抛硬币实验',
+            game6: '⚖️ 天平平衡',
+            game7: '🧫 细菌分裂',
+            game9: '🦠 传染病模型',
+            game10: '🐇 斐波那契兔子'
+        };
+
+        function hideAllPanels() {
+            Object.values(panels).forEach(p => p.style.display = 'none');
+        }
+
+        function showGame(gameId) {
+            hideAllPanels();
+            if (panels[gameId]) {
+                panels[gameId].style.display = 'flex';
+                currentTitle.innerText = gameNames[gameId];
+                displayArea.style.display = 'block';
+                menuGrid.style.display = 'none';
+            }
+        }
+
+        backBtn.addEventListener('click', function() {
+            displayArea.style.display = 'none';
+            menuGrid.style.display = 'grid';
+        });
+
+        document.querySelectorAll('.game-icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                const game = this.dataset.game;
+                if (game) showGame(game);
+            });
+        });
+
+        // ========== 游戏1: 羊圈 ==========
+        const canvas1 = document.getElementById('canvasGame1');
+        const ctx1 = canvas1.getContext('2d');
+        const s1 = document.getElementById('game1Length');
+        const span1 = document.getElementById('game1LengthVal');
+        const area1 = document.getElementById('game1Area');
+        function drawSheep(length) {
+            ctx1.clearRect(0,0,320,320);
+            ctx1.fillStyle = '#cbe8b0';
+            ctx1.fillRect(0,0,320,320);
+            let width = 10 - length;
+            let rectW = length * 28;
+            let rectH = width * 28;
+            let x = (320-rectW)/2, y = (320-rectH)/2;
+            ctx1.fillStyle = '#f9d79f';
+            ctx1.shadowColor = '#b0a07c';
+            ctx1.shadowBlur = 10;
+            ctx1.fillRect(x, y, rectW, rectH);
+            ctx1.shadowBlur = 0;
+            ctx1.strokeStyle = '#8b5a2b';
+            ctx1.lineWidth = 5;
+            ctx1.strokeRect(x, y, rectW, rectH);
+            ctx1.font = '45px "Segoe UI Emoji"';
+            ctx1.fillText('🐑', x+rectW/2-30, y+rectH/2+15);
+        }
+        function updateGame1() {
+            let l = parseFloat(s1.value);
+            if (isNaN(l)) l = 5;
+            span1.textContent = l.toFixed(1);
+            let w = 10 - l;
+            let area = (l * w).toFixed(2);
+            area1.textContent = `面积 = ${area} m²`;
+            drawSheep(l);
+        }
+        s1.addEventListener('input', updateGame1);
+        updateGame1();
+
+        // ========== 游戏2: 鸡兔同笼 ==========
+        const canvas2 = document.getElementById('canvasGame2');
+        const ctx2 = canvas2.getContext('2d');
+        const chickenSlider = document.getElementById('chickenSlider');
+        const rabbitSlider = document.getElementById('rabbitSlider');
+        const chickenSpan = document.getElementById('chickenCount');
+        const rabbitSpan = document.getElementById('rabbitCount');
+        const targetHeadsSpan = document.getElementById('targetHeads');
+        const targetFeetSpan = document.getElementById('targetFeet');
+        const currentHeadsFeet = document.getElementById('currentHeadsFeet');
+        const matchResult = document.getElementById('matchResult');
+        const newTargetBtn = document.getElementById('newTargetBtn');
+
+        let targetHeads = 10, targetFeet = 28;
+
+        function generateRandomTarget() {
+            // 随机生成一个合理的鸡兔组合 (鸡0~12,兔0~8)
+            let chickens = Math.floor(Math.random() * 13);
+            let rabbits = Math.floor(Math.random() * 9);
+            targetHeads = chickens + rabbits;
+            targetFeet = chickens*2 + rabbits*4;
+            targetHeadsSpan.textContent = targetHeads;
+            targetFeetSpan.textContent = targetFeet;
+            // 调整滑块范围
+            chickenSlider.max = targetHeads; // 最多全鸡
+            rabbitSlider.max = targetHeads; // 最多全兔
+            // 滑块值可能超出新范围，自动调整
+            let c = safeParseInt(chickenSlider.value, 3);
+            let r = safeParseInt(rabbitSlider.value, 2);
+            c = Math.min(targetHeads, c);
+            r = Math.min(targetHeads, r);
+            chickenSlider.value = c;
+            rabbitSlider.value = r;
+            chickenSpan.textContent = c;
+            rabbitSpan.textContent = r;
+            updateGame2();
+        }
+
+        function drawAnimals(chick, rabb) {
+            ctx2.clearRect(0,0,320,320);
+            ctx2.fillStyle = '#f5e8c7';
+            ctx2.fillRect(0,0,320,320);
+            ctx2.font = '40px "Segoe UI Emoji"';
+            for (let i=0; i<Math.min(chick,6); i++) {
+                ctx2.fillText('🐔', 40+(i%3)*80, 70+Math.floor(i/3)*70);
+            }
+            for (let i=0; i<Math.min(rabb,6); i++) {
+                ctx2.fillText('🐰', 40+(i%3)*80, 200+Math.floor(i/3)*70);
+            }
+            if (chick>6) ctx2.fillText('…', 260, 70);
+            if (rabb>6) ctx2.fillText('…', 260, 240);
+        }
+
+        function updateGame2() {
+            let chickens = safeParseInt(chickenSlider.value, 3);
+            let rabbits = safeParseInt(rabbitSlider.value, 2);
+            chickens = Math.min(targetHeads, chickens);
+            rabbits = Math.min(targetHeads, rabbits);
+            chickenSlider.value = chickens;
+            rabbitSlider.value = rabbits;
+            chickenSpan.textContent = chickens;
+            rabbitSpan.textContent = rabbits;
+            let heads = chickens + rabbits;
+            let feet = chickens*2 + rabbits*4;
+            currentHeadsFeet.textContent = `头:${heads} 脚:${feet}`;
+            drawAnimals(chickens, rabbits);
+            if (heads === targetHeads && feet === targetFeet) {
+                matchResult.innerHTML = '🎉 恭喜！匹配成功！ 🎉';
+                matchResult.style.backgroundColor = '#c1f0b5';
+            } else {
+                matchResult.innerHTML = '🐣 调整鸡兔，匹配目标吧！';
+                matchResult.style.backgroundColor = '#fbf0c7';
+            }
+        }
+
+        chickenSlider.addEventListener('input', updateGame2);
+        rabbitSlider.addEventListener('input', updateGame2);
+        newTargetBtn.addEventListener('click', generateRandomTarget);
+        generateRandomTarget(); // 初始化
+
+        // ========== 游戏3: 蒙特卡洛π ==========
+        const canvas3 = document.getElementById('canvasGame3');
+        const ctx3 = canvas3.getContext('2d');
+        const piSpan = document.getElementById('game3Pi');
+        const ptsSpan = document.getElementById('game3Points');
+        const throwBtn = document.getElementById('game3Throw');
+        const resetBtn = document.getElementById('game3Reset');
+        let points = [];
+        let total = 0, inside = 0;
+        function drawPi() {
+            ctx3.clearRect(0,0,320,320);
+            ctx3.fillStyle = '#fcf0c7';
+            ctx3.fillRect(0,0,320,320);
+            ctx3.beginPath();
+            ctx3.arc(160,160,140,0,2*Math.PI);
+            ctx3.strokeStyle = '#d66b9c';
+            ctx3.lineWidth = 6;
+            ctx3.stroke();
+            ctx3.strokeStyle = '#3c8dad';
+            ctx3.lineWidth = 4;
+            ctx3.strokeRect(20,20,280,280);
+            for (let p of points) {
+                ctx3.beginPath();
+                ctx3.arc(p.x, p.y, 4, 0, 2*Math.PI);
+                ctx3.fillStyle = p.inside ? '#fa5e5e' : '#ffb347';
+                ctx3.fill();
+            }
+        }
+        function updatePiStats() {
+            ptsSpan.textContent = `豆子: ${total}`;
+            if (total===0) piSpan.textContent = 'π ≈ ?';
+            else piSpan.textContent = `π ≈ ${(4*inside/total).toFixed(4)}`;
+            drawPi();
+        }
+        function addBeans(n=20) {
+            for (let i=0;i<n;i++) {
+                let x = 30 + Math.random()*260;
+                let y = 30 + Math.random()*260;
+                let dx=x-160, dy=y-160;
+                let ins = (dx*dx+dy*dy <= 140*140);
+                if (ins) inside++;
+                total++;
+                points.push({x,y,inside:ins});
+            }
+            if (points.length>600) {
+                let rm = points.length-500;
+                for (let i=0;i<rm;i++) {
+                    let old = points.shift();
+                    if (old.inside) inside--;
+                    total--;
+                }
+            }
+            updatePiStats();
+        }
+        throwBtn.addEventListener('click',()=>addBeans(25));
+        resetBtn.addEventListener('click',()=>{points=[];total=0;inside=0;updatePiStats();});
+        addBeans(20);
+
+        // ========== 游戏4: 多边形内角和 ==========
+        const canvas4 = document.getElementById('canvasGame4');
+        const ctx4 = canvas4.getContext('2d');
+        const sideSlider = document.getElementById('game4SideSlider');
+        const sideSpan = document.getElementById('game4Sides');
+        const angleSpan = document.getElementById('game4AngleSum');
+        function drawPolygon(n) {
+            ctx4.clearRect(0,0,320,320);
+            ctx4.fillStyle = '#e6dbc9';
+            ctx4.fillRect(0,0,320,320);
+            if (n<3) return;
+            let centerX=160, centerY=160, R=120;
+            ctx4.beginPath();
+            for (let i=0;i<n;i++) {
+                let angle = i*2*Math.PI/n - Math.PI/2;
+                let x = centerX + R*Math.cos(angle);
+                let y = centerY + R*Math.sin(angle);
+                if (i===0) ctx4.moveTo(x,y);
+                else ctx4.lineTo(x,y);
+            }
+            ctx4.closePath();
+            ctx4.fillStyle = '#c4a7f2';
+            ctx4.shadowBlur=10;
+            ctx4.fill();
+            ctx4.shadowBlur=0;
+            ctx4.strokeStyle = '#6d3b8b';
+            ctx4.lineWidth=5;
+            ctx4.stroke();
+        }
+        function updateGame4() {
+            let n = safeParseInt(sideSlider.value, 5);
+            n = Math.min(8, Math.max(3, n));
+            sideSlider.value = n;
+            sideSpan.textContent = n;
+            let sum = (n-2)*180;
+            angleSpan.textContent = `内角和 = ${sum}°`;
+            drawPolygon(n);
+        }
+        sideSlider.addEventListener('input', updateGame4);
+        updateGame4();
+
+        // ========== 游戏5: 抛硬币 ==========
+        const canvas5 = document.getElementById('canvasGame5');
+        const ctx5 = canvas5.getContext('2d');
+        const stat5 = document.getElementById('game5Stats');
+        const freq5 = document.getElementById('game5Freq');
+        const tossBtn = document.getElementById('game5Toss');
+        const toss10Btn = document.getElementById('game5Toss10');
+        const reset5 = document.getElementById('game5Reset');
+        let heads = 0, tosses = 0;
+        function drawCoin(face) {
+            ctx5.clearRect(0,0,320,320);
+            ctx5.fillStyle = '#fdeaa8';
+            ctx5.beginPath();
+            ctx5.arc(160,160,120,0,2*Math.PI);
+            ctx5.fill();
+            ctx5.strokeStyle = '#cc9f4d';
+            ctx5.lineWidth=12;
+            ctx5.stroke();
+            ctx5.font = '80px "Segoe UI Emoji"';
+            ctx5.fillStyle = '#936639';
+            ctx5.fillText(face, 110, 210);
+        }
+        function updateStats() {
+            stat5.textContent = `正面 ${heads} / ${tosses}`;
+            let f = tosses? (heads/tosses).toFixed(2) : '0.00';
+            freq5.textContent = `频率: ${f}`;
+        }
+        function tossOnce() {
+            let r = Math.random()<0.5;
+            if (r) heads++;
+            tosses++;
+            drawCoin(r?'😊':'💲');
+            updateStats();
+        }
+        tossBtn.addEventListener('click', tossOnce);
+        toss10Btn.addEventListener('click', ()=>{ for(let i=0;i<10;i++) tossOnce(); });
+        reset5.addEventListener('click', ()=>{ heads=0; tosses=0; updateStats(); drawCoin('?'); });
+        drawCoin('?');
+        updateStats();
+
+        // ========== 游戏6: 天平 ==========
+        const canvas6 = document.getElementById('canvasGame6');
+        const ctx6 = canvas6.getContext('2d');
+        const leftS = document.getElementById('game6LeftSlider');
+        const rightS = document.getElementById('game6RightSlider');
+        const leftSpan = document.getElementById('game6Left');
+        const rightSpan = document.getElementById('game6Right');
+        const balanceSpan = document.getElementById('game6Balance');
+        function drawScale(l, r) {
+            ctx6.clearRect(0,0,320,320);
+            ctx6.fillStyle = '#b8d9c6';
+            ctx6.fillRect(0,0,320,320);
+            ctx6.beginPath();
+            ctx6.moveTo(40,160);
+            ctx6.lineTo(280,160);
+            ctx6.lineWidth=12;
+            ctx6.strokeStyle='#8b5a2b';
+            ctx6.stroke();
+            ctx6.fillStyle='#987654';
+            ctx6.beginPath();
+            ctx6.arc(160,160,20,0,2*Math.PI);
+            ctx6.fill();
+            ctx6.fillStyle='#c0392b';
+            ctx6.fillRect(60,190,30,40);
+            ctx6.fillStyle='#e67e22';
+            ctx6.font='bold 20px sans-serif';
+            ctx6.fillText(l, 65, 220);
+            ctx6.fillStyle='#2980b9';
+            ctx6.fillRect(230,190,30,40);
+            ctx6.fillStyle='white';
+            ctx6.fillText(r, 235, 220);
+            let leftM = l*4, rightM = r*2;
+            if (Math.abs(leftM - rightM) < 0.1) balanceSpan.textContent = '⚖️ 平衡！';
+            else if (leftM > rightM) balanceSpan.textContent = '⬅️ 左边下沉';
+            else balanceSpan.textContent = '➡️ 右边下沉';
+        }
+        function updateGame6() {
+            let l = safeParseInt(leftS.value, 3);
+            let r = safeParseInt(rightS.value, 3);
+            l = Math.min(10, Math.max(1, l));
+            r = Math.min(10, Math.max(1, r));
+            leftS.value = l;
+            rightS.value = r;
+            leftSpan.textContent = l;
+            rightSpan.textContent = r;
+            drawScale(l, r);
+        }
+        leftS.addEventListener('input', updateGame6);
+        rightS.addEventListener('input', updateGame6);
+        updateGame6();
+
+        // ========== 游戏7: 细菌分裂 ==========
+        const canvas7 = document.getElementById('canvasGame7');
+        const ctx7 = canvas7.getContext('2d');
+        const initS = document.getElementById('game7InitSlider');
+        const genS = document.getElementById('game7GenSlider');
+        const initSpan = document.getElementById('game7Init');
+        const genSpan = document.getElementById('game7Gen');
+        const totalSpan = document.getElementById('game7Total');
+        function drawBugs(init, gen) {
+            ctx7.clearRect(0,0,320,320);
+            ctx7.fillStyle = '#f2dfbb';
+            ctx7.fillRect(0,0,320,320);
+            let total = init * Math.pow(2, gen);
+            totalSpan.textContent = `总数 = ${total}`;
+            ctx7.font = '40px "Segoe UI Emoji"';
+            let show = Math.min(total, 40);
+            for (let i=0; i<show; i++) {
+                let x = 30 + (i%8)*35;
+                let y = 50 + Math.floor(i/8)*40;
+                ctx7.fillText('🦠', x, y);
+            }
+            if (total>40) ctx7.fillText('……', 250, 280);
+        }
+        function updateGame7() {
+            let init = safeParseInt(initS.value, 1);
+            let gen = safeParseInt(genS.value, 3);
+            init = Math.min(10, Math.max(1, init));
+            gen = Math.min(6, Math.max(0, gen));
+            initS.value = init;
+            genS.value = gen;
+            initSpan.textContent = init;
+            genSpan.textContent = gen;
+            drawBugs(init, gen);
+        }
+        initS.addEventListener('input', updateGame7);
+        genS.addEventListener('input', updateGame7);
+        updateGame7();
+
+        // ========== 游戏9: 传染病模型 ==========
+        const canvas9 = document.getElementById('canvasGame9');
+        const ctx9 = canvas9.getContext('2d');
+        const infectedSlider = document.getElementById('infectedSlider');
+        const spreadSlider = document.getElementById('spreadSlider');
+        const recoverSlider = document.getElementById('recoverSlider');
+        const infectedSpan = document.getElementById('initialInfected');
+        const spreadSpan = document.getElementById('spreadRate');
+        const recoverSpan = document.getElementById('recoverRate');
+        const sirDisplay = document.getElementById('sirDisplay');
+        const stepSirBtn = document.getElementById('stepSir');
+        const resetSirBtn = document.getElementById('resetSir');
+        let S = 99, I = 1, R = 0; // 总人口100
+
+        function drawSir() {
+            ctx9.clearRect(0,0,320,320);
+            ctx9.fillStyle = '#f5e3cf';
+            ctx9.fillRect(0,0,320,320);
+            // 简单饼图
+            let total = S+I+R;
+            let startAngle = 0;
+            let angles = [S/total * 2*Math.PI, I/total * 2*Math.PI, R/total * 2*Math.PI];
+            let colors = ['#8fc93a', '#f97306', '#4d9fff'];
+            for (let i=0; i<3; i++) {
+                ctx9.beginPath();
+                ctx9.moveTo(160,160);
+                ctx9.arc(160,160,120, startAngle, startAngle+angles[i]);
+                ctx9.closePath();
+                ctx9.fillStyle = colors[i];
+                ctx9.fill();
+                startAngle += angles[i];
+            }
+            ctx9.font = '25px sans-serif';
+            ctx9.fillStyle = '#2b3a4a';
+            ctx9.fillText(`S:${S} I:${I} R:${R}`, 50, 290);
+        }
+
+        function updateSir() {
+            sirDisplay.textContent = `S:${S} I:${I} R:${R}`;
+            drawSir();
+        }
+
+        function stepSir() {
+            let spread = safeParseFloat(spreadSlider.value, 0.3);
+            let recover = safeParseFloat(recoverSlider.value, 0.1);
+            // 新感染 = 易感者 * (感染人数/总人数) * 传播率 (简化)
+            let newInfections = Math.floor(S * (I / (S+I+R)) * spread);
+            newInfections = Math.min(S, newInfections);
+            let newRecoveries = Math.floor(I * recover);
+            newRecoveries = Math.min(I, newRecoveries);
+            S -= newInfections;
+            I = I + newInfections - newRecoveries;
+            R += newRecoveries;
+            if (I < 0) I = 0;
+            updateSir();
+        }
+
+        function resetSir() {
+            let initInf = safeParseInt(infectedSlider.value, 1);
+            S = 100 - initInf;
+            I = initInf;
+            R = 0;
+            if (S < 0) S = 0;
+            updateSir();
+        }
+
+        infectedSlider.addEventListener('input', function() {
+            infectedSpan.textContent = infectedSlider.value;
+            resetSir();
+        });
+        spreadSlider.addEventListener('input', function() {
+            spreadSpan.textContent = spreadSlider.value;
+        });
+        recoverSlider.addEventListener('input', function() {
+            recoverSpan.textContent = recoverSlider.value;
+        });
+        stepSirBtn.addEventListener('click', stepSir);
+        resetSirBtn.addEventListener('click', resetSir);
+        resetSir();
+
+        // ========== 游戏10: 斐波那契数列 ==========
+        const canvas10 = document.getElementById('canvasGame10');
+        const ctx10 = canvas10.getContext('2d');
+        const monthSlider = document.getElementById('monthSlider');
+        const monthSpan = document.getElementById('monthNum');
+        const fibValue = document.getElementById('fibValue');
+        const fibList = document.getElementById('fibList');
+
+        function drawRabbits(n) {
+            ctx10.clearRect(0,0,320,320);
+            ctx10.fillStyle = '#f2f0c9';
+            ctx10.fillRect(0,0,320,320);
+            ctx10.font = '40px "Segoe UI Emoji"';
+            let rabbits = n;
+            let show = Math.min(rabbits, 20);
+            for (let i=0; i<show; i++) {
+                ctx10.fillText('🐇', 30 + (i%5)*50, 50 + Math.floor(i/5)*50);
+            }
+            if (rabbits>20) ctx10.fillText('……', 250, 250);
+        }
+
+        function updateFib() {
+            let n = safeParseInt(monthSlider.value, 5);
+            monthSpan.textContent = n;
+            // 计算斐波那契数列第n项 (F1=1, F2=1)
+            let a=1, b=1;
+            if (n===1) b=1;
+            else if (n===2) b=1;
+            else {
+                for (let i=3; i<=n; i++) {
+                    let c = a + b;
+                    a = b;
+                    b = c;
+                }
+            }
+            fibValue.textContent = `第${n}月: ${b}对`;
+            // 生成前n项列表
+            let list = [];
+            let x=1, y=1;
+            for (let i=1; i<=n; i++) {
+                if (i===1) list.push(1);
+                else if (i===2) list.push(1);
+                else {
+                    let z = x + y;
+                    x = y;
+                    y = z;
+                    list.push(y);
+                }
+            }
+            fibList.textContent = list.join(',');
+            drawRabbits(b);
+        }
+
+        monthSlider.addEventListener('input', updateFib);
+        document.getElementById('fibReset').addEventListener('click', function() {
+            monthSlider.value = 5;
+            updateFib();
+        });
+        updateFib();
+
+        // 确保菜单初始显示
+        menuGrid.style.display = 'grid';
+        displayArea.style.display = 'none';
+    })();
+</script>
+</body>
+</html>

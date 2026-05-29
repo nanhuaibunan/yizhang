@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级农场大作战</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#689F38', // 较深的绿色
+                        accent: '#FF5722',
+                        earth: '#8D6E63',
+                        sky: '#2196F3',
+                        storm: '#607D8B',
+                        sunshine: '#FFC107',
+                        deepGreen: '#2E7D32', // 更深的绿色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .animate-bounce-slow {
+                animation: bounce 3s infinite;
+            }
+            .transition-transform-opacity {
+                transition-property: transform, opacity;
+            }
+            .weather-card {
+                transform-origin: center;
+                animation: flipIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+            .count-btn {
+                @apply w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all;
+            }
+            @keyframes flipIn {
+                0% { transform: rotateY(90deg); opacity: 0; }
+                100% { transform: rotateY(0); opacity: 1; }
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-green-50 min-h-screen font-sans">
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold flex items-center">
+                <i class="fa fa-apple mr-3 text-3xl animate-bounce-slow"></i>
+                班级农场大作战
+            </h1>
+            <div class="hidden md:flex items-center space-x-4">
+                <button id="rulesBtn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full transition-all flex items-center">
+                    <i class="fa fa-book mr-2"></i>游戏规则
+                </button>
+                <button id="statsBtn" class="bg-sky hover:bg-sky/90 px-4 py-2 rounded-full transition-all flex items-center">
+                    <i class="fa fa-bar-chart mr-2"></i>查看统计
+                </button>
+                <button id="resetBtn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full transition-all flex items-center">
+                    <i class="fa fa-refresh mr-2"></i>重新开始
+                </button>
+            </div>
+            <button id="mobileMenuBtn" class="md:hidden text-2xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="hidden md:hidden bg-primary/95 backdrop-blur-sm">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <button id="mobileRulesBtn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full transition-all text-left">
+                    <i class="fa fa-book mr-2"></i>游戏规则
+                </button>
+                <button id="mobileStatsBtn" class="bg-sky hover:bg-sky/90 px-4 py-2 rounded-full transition-all text-left">
+                    <i class="fa fa-bar-chart mr-2"></i>查看统计
+                </button>
+                <button id="mobileResetBtn" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-full transition-all text-left">
+                    <i class="fa fa-refresh mr-2"></i>重新开始
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 游戏状态概览 -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform transition-all hover:shadow-xl">
+                <h2 class="text-xl font-bold text-gray-700 mb-2 flex items-center">
+                    <i class="fa fa-calendar-check-o text-primary mr-2"></i>当前轮次
+                </h2>
+                <div class="text-5xl font-bold text-primary" id="currentRound">1</div>
+                <div class="text-gray-500 mt-2" id="roundPhase">基础轮</div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform transition-all hover:shadow-xl">
+                <h2 class="text-xl font-bold text-gray-700 mb-2 flex items-center">
+                    <i class="fa fa-apple text-accent mr-2"></i>农场苹果数
+                </h2>
+                <div class="text-5xl font-bold text-accent" id="appleCount">30</div>
+                <div class="text-gray-500 mt-2 flex items-center">
+                    <i class="fa fa-tree text-secondary mr-1"></i>
+                    <span id="treeCount">0</span> 棵树
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform transition-all hover:shadow-xl">
+                <h2 class="text-xl font-bold text-gray-700 mb-2 flex items-center">
+                    <i class="fa fa-basket text-earth mr-2"></i>班级苹果总数
+                </h2>
+                <div class="text-5xl font-bold text-earth" id="totalApples">0</div>
+                <div class="text-gray-500 mt-2 flex items-center">
+                    <i class="fa fa-hand-paper-o mr-1"></i>
+                    <span>本轮操作: <span id="currentAction">未选择</span></span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 transform transition-all hover:shadow-xl">
+                <h2 class="text-xl font-bold text-gray-700 mb-2 flex items-center">
+                    <i class="fa fa-refresh text-sky mr-2"></i>本轮操作数
+                </h2>
+                <div class="text-5xl font-bold text-sky" id="actionTotal">0</div>
+                <div class="text-gray-500 mt-2">
+                    操作数量不限制
+                </div>
+            </div>
+        </div>
+        
+        <!-- 农场状态区域（黑板上的苹果贴纸） -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 relative overflow-hidden">
+            <h2 class="text-2xl font-bold text-gray-700 mb-4">班级农场状态（黑板）</h2>
+            <div id="farmArea" class="min-h-[180px] bg-gray-100 rounded-xl p-6 relative border-2 border-gray-300">
+                <!-- 黑板装饰 -->
+                <div class="absolute top-0 left-0 right-0 h-4 bg-gray-400"></div>
+                <div class="absolute bottom-0 left-0 right-0 h-4 bg-gray-400"></div>
+                
+                <div class="space-y-6 relative z-10">
+                    <div class="flex flex-wrap gap-2" id="appleStickers">
+                        <!-- 苹果贴纸将动态生成 -->
+                    </div>
+                    
+                    <div class="flex justify-between items-center mt-4">
+                        <div class="flex items-center">
+                            <i id="weatherIcon" class="fa fa-sun-o text-2xl text-sunshine mr-3"></i>
+                            <span class="text-lg font-medium">当前天气</span>
+                        </div>
+                        <div id="weatherStatus" class="text-lg">
+                            <span id="weatherTextDisplay">暂无特殊天气</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 天气卡片区域（进阶轮和决战轮显示） -->
+        <div id="weatherCardArea" class="hidden mb-8">
+            <div class="bg-white rounded-2xl shadow-lg p-6 weather-card">
+                <div class="flex items-center">
+                    <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4" id="weatherCardIconContainer">
+                        <i class="fa fa-sun-o text-sunshine"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold" id="weatherCardTitle">晴天</h3>
+                        <p class="text-gray-600" id="weatherCardDescription">种的树多结1个苹果</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作区 -->
+        <div id="actionArea" class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-700 mb-6 text-center">请输入本轮操作</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 摘苹果操作区 -->
+                <div class="bg-white rounded-xl p-6 border-2 border-accent shadow-md flex flex-col items-center justify-center h-full hover:bg-orange-50 transition-all">
+                    <div class="bg-accent hover:bg-accent/90 text-white rounded-full p-4 transform transition-all hover:scale-105 active:scale-95 mb-4">
+                        <i class="fa fa-hand-paper-o text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-accent">摘苹果</h3>
+                    
+                    <!-- 数量调整按钮 -->
+                    <div class="flex items-center mb-4">
+                        <button id="pickMinus" class="count-btn bg-accent/20 text-accent hover:bg-accent/30">
+                            -
+                        </button>
+                        <div class="mx-6 text-3xl font-bold text-accent" id="pickCount">0</div>
+                        <button id="pickPlus" class="count-btn bg-accent/20 text-accent hover:bg-accent/30">
+                            +
+                        </button>
+                    </div>
+                    
+                    <p class="text-center text-gray-600 mb-2">记录班级摘苹果数量</p>
+                    <div class="text-sm text-gray-500">数量可以为0，最多不超过当前苹果数</div>
+                </div>
+                
+                <!-- 种树操作区 -->
+                <div class="bg-white rounded-xl p-6 border-2 border-secondary shadow-md flex flex-col items-center justify-center h-full hover:bg-green-50 transition-all">
+                    <div class="bg-secondary hover:bg-secondary/90 text-white rounded-full p-4 transform transition-all hover:scale-105 active:scale-95 mb-4">
+                        <i class="fa fa-tree text-4xl"></i> <!-- 这里将seedling改为tree图标 -->
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-secondary">种 树</h3>
+                    
+                    <!-- 数量调整按钮 -->
+                    <div class="flex items-center mb-4">
+                        <button id="plantMinus" class="count-btn bg-secondary/20 text-secondary hover:bg-secondary/30">
+                            -
+                        </button>
+                        <div class="mx-6 text-3xl font-bold text-secondary" id="plantCount">0</div>
+                        <button id="plantPlus" class="count-btn bg-secondary/20 text-secondary hover:bg-secondary/30">
+                            +
+                        </button>
+                    </div>
+                    
+                    <p class="text-center text-gray-600 mb-2">记录班级种树数量</p>
+                    <div class="text-sm text-gray-500">数量可以为0，没有上限</div>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 mb-4" id="roundInstruction">请输入本轮班级的操作：摘苹果数量和种树数量（数量不限制）</p>
+                <button id="confirmBtn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full text-lg transform transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                    确认操作并进入下一轮
+                </button>
+            </div>
+        </div>
+        
+        <!-- 本轮操作记录 -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center">
+                <i class="fa fa-history mr-2"></i>操作记录
+            </h2>
+            <div id="actionLog" class="p-4 bg-gray-50 rounded-xl max-h-[150px] overflow-y-auto">
+                <p class="text-gray-500 text-center italic">等待操作...</p>
+            </div>
+        </div>
+        
+        <!-- 结果和历史记录 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">上轮结果</h2>
+                <div id="roundResult" class="p-4 bg-gray-50 rounded-xl min-h-[120px]">
+                    <p class="text-gray-500 text-center italic">请输入操作并确认</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">农场变化趋势</h2>
+                <div class="h-[250px]">
+                    <canvas id="farmChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 决战轮提示 -->
+        <div id="finalRoundNotice" class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 hidden">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fa fa-trophy text-yellow-500 text-2xl"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="text-lg font-medium text-yellow-800">决战轮开始！</h3>
+                    <div class="mt-1 text-yellow-700">
+                        <p>最后4轮，农场要评选"最佳小主人"，表现最好的小组有小奖励！注意天气变化！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏结束界面 -->
+        <div id="gameOverScreen" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-3xl w-full mx-4 transform transition-all">
+                <h2 class="text-3xl font-bold text-primary text-center mb-6">游戏结束！</h2>
+                
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3 text-center">农场总结</h3>
+                    <div class="space-y-3">
+                        <div class="bg-green-50 p-3 rounded-lg flex items-center">
+                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                <i class="fa fa-apple"></i>
+                            </div>
+                            <div class="flex-1">最终苹果总数</div>
+                            <div class="font-bold text-accent"><span id="finalAppleCount" class="font-bold text-accent">0</span> 个</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg flex items-center">
+                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                <i class="fa fa-tree"></i>
+                            </div>
+                            <div class="flex-1">总种植树木</div>
+                            <div class="font-bold text-secondary"><span id="finalTreeCount" class="font-bold text-secondary">0</span> 棵</div>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-lg flex items-center">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold mr-3">
+                                <i class="fa fa-hand-paper-o"></i>
+                            </div>
+                            <div class="flex-1">总采摘苹果</div>
+                            <div class="font-bold text-accent"><span id="finalTotalApples" class="font-bold text-accent">0</span> 个</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏结束时显示的趋势图 -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-gray-700 mb-3 text-center">农场完整变化趋势</h3>
+                    <div class="h-[300px] bg-gray-50 p-4 rounded-lg">
+                        <canvas id="finalFarmChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <h3 class="font-bold text-gray-700 mb-2">讨论要点</h3>
+                    <p>1. 哪几轮大家做得最好？为什么？</p>
+                    <p>2. 如果一直只摘不种，最后会怎样？</p>
+                    <p>3. 如何平衡短期收获和长期发展？</p>
+                </div>
+                
+                <div class="text-center">
+                    <button id="playAgainBtn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full text-lg transform transition-all hover:scale-105 active:scale-95">
+                        再玩一次
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 统计信息模态框 -->
+        <div id="statsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-2xl w-full mx-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-primary">农场统计信息</h2>
+                    <button id="closeStatsBtn" class="text-gray-500 hover:text-gray-700 text-xl">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-green-50 p-4 rounded-xl text-center">
+                            <h3 class="text-lg font-bold text-secondary mb-2">总种植树木</h3>
+                            <div class="text-4xl font-bold text-secondary" id="totalTreesPlanted">0</div>
+                        </div>
+                        <div class="bg-orange-50 p-4 rounded-xl text-center">
+                            <h3 class="text-lg font-bold text-accent mb-2">总采摘苹果</h3>
+                            <div class="text-4xl font-bold text-accent" id="totalApplesPicked">0</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-700 mb-3">每轮详细数据</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full bg-white rounded-xl overflow-hidden">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="py-2 px-4 text-left">轮次</th>
+                                        <th class="py-2 px-4 text-left">种植树木</th>
+                                        <th class="py-2 px-4 text-left">采摘苹果</th>
+                                        <th class="py-2 px-4 text-left">苹果变化</th>
+                                        <th class="py-2 px-4 text-left">天气</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="roundStatsTable">
+                                    <!-- 轮次数据将通过JS动态生成 -->
+                                    <tr>
+                                        <td colspan="5" class="py-4 px-4 text-center text-gray-500">暂无数据</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 规则模态框 -->
+    <div id="rulesModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-primary">游戏规则</h2>
+                <button id="closeRulesBtn" class="text-gray-500 hover:text-gray-700 text-xl">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <p class="font-bold">核心目标：</p>
+                <p>深入理解 "短期利益与长期利益的权衡"，体验 "合作才能持续获益"。</p>
+                
+                <p class="font-bold mt-4">规则：</p>
+                <ol class="list-decimal pl-5 space-y-2">
+                    <li>场景设定：教室变成 "班级农场"，农场里有 "苹果树"（贴在黑板上的苹果贴纸，初始 30 个），全班同学作为 "农场小主人"。</li>
+                    <li>基础轮（1-3 轮）：每轮全班可以选择 "摘苹果" 或 "种树"（种 1 棵树会让下一轮多结 2 个苹果）。操作数量不限制。</li>
+                    <li>教师统计后更新黑板上的苹果数：摘的总数＞种的树 ×2 → 苹果减少；反之则增加。</li>
+                    <li>进阶轮（4-6 轮）：加入 "天气卡"：随机抽取卡片（如 "晴天"—— 种的树多结 1 个苹果；"暴雨"—— 摘太多苹果会烂掉一半），增加不确定性。</li>
+                    <li>允许同学们在本轮结束后进行小组讨论。</li>
+                    <li>决战轮（7-10 轮）：告诉大家 "最后 4 轮，农场要评选'最佳小主人小组'，表现最好的小组有小奖励"。此阶段同样有天气变化。</li>
+                </ol>
+                
+                <div class="bg-green-50 p-4 rounded-lg mt-4">
+                    <p class="font-bold text-primary">总结讨论：</p>
+                    <p>展示每轮苹果数量变化曲线，讨论 "哪几轮大家做得最好？""如果一直有人只摘不种，最后会怎样？"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>班级农场大作战 &copy; 2023</p>
+            <p class="text-gray-400 text-sm mt-2">教育游戏 | 合作与分享</p>
+        </div>
+    </footer>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            currentRound: 1,
+            totalRounds: 10,
+            appleCount: 30,        // 农场当前苹果总数（会继承到下一轮）
+            treeCount: 0,          // 农场当前树木总数（会继承到下一轮）
+            totalApples: 0,        // 班级总采摘苹果数
+            currentRoundPicks: 0,  // 本轮摘苹果的次数
+            currentRoundPlants: 0, // 本轮种树的次数
+            roundHistory: [],
+            totalTreesPlanted: 0,  // 总种植树木数
+            totalApplesPicked: 0,  // 总采摘苹果数
+            currentWeather: null
+        };
+
+        // 当前选择的操作数量
+        const actionCounts = {
+            pick: 0,
+            plant: 0
+        };
+
+        // 天气事件
+        const weatherEvents = [
+            { 
+                type: 'sunny', 
+                name: '晴天', 
+                icon: 'fa-sun-o', 
+                color: 'text-sunshine',
+                bgColor: 'bg-yellow-100',
+                description: '种的树多结1个苹果',
+                effect: (applesAdded, treesPlanted) => applesAdded + treesPlanted,
+                displayText: '阳光明媚，所有新种的树额外多结1个苹果！'
+            },
+            { 
+                type: 'rainy', 
+                name: '雨天', 
+                icon: 'fa-tint', 
+                color: 'text-sky',
+                bgColor: 'bg-blue-100',
+                description: '新种的树茁壮成长，多结2个苹果',
+                effect: (applesAdded, treesPlanted) => applesAdded + treesPlanted * 2,
+                displayText: '雨水充沛，新种的树茁壮成长，每棵多结2个苹果！'
+            },
+            { 
+                type: 'stormy', 
+                name: '暴雨', 
+                icon: 'fa-bolt', 
+                color: 'text-storm',
+                bgColor: 'bg-gray-200',
+                description: '摘太多苹果会烂掉一半',
+                effect: (applesAdded, treesPlanted, applesPicked) => applesAdded - Math.floor(applesPicked / 2),
+                displayText: '暴雨来袭，采摘的苹果有一半被淋湿烂掉了！'
+            },
+            { 
+                type: 'windy', 
+                name: '大风', 
+                icon: 'fa-location-arrow', 
+                color: 'text-gray-400',
+                bgColor: 'bg-gray-100',
+                description: '大风刮落了一些苹果',
+                effect: (applesAdded, treesPlanted) => applesAdded - 5,
+                displayText: '大风呼啸，刮落了5个成熟的苹果！'
+            },
+            { 
+                type: 'foggy', 
+                name: '大雾', 
+                icon: 'fa-cloud', 
+                color: 'text-gray-300',
+                bgColor: 'bg-gray-50',
+                description: '看不清果树，采摘效率降低',
+                effect: (applesAdded, treesPlanted, applesPicked) => applesAdded - Math.ceil(applesPicked / 3),
+                displayText: '大雾弥漫，看不清果树，采摘的苹果中有1/3找不到了！'
+            },
+            { 
+                type: 'blossom', 
+                name: '花季', 
+                icon: 'fa-leaf', 
+                color: 'text-pink-400',
+                bgColor: 'bg-pink-50',
+                description: '所有树木多结果实',
+                effect: (applesAdded, treesPlanted) => applesAdded + gameState.treeCount,
+                displayText: '果树开花了，所有树木都额外多结1个苹果！'
+            },
+            { 
+                type: 'pest', 
+                name: '虫害', 
+                icon: 'fa-bug', 
+                color: 'text-brown-500',
+                bgColor: 'bg-yellow-50',
+                description: '部分果实被害虫吃掉',
+                effect: (applesAdded, treesPlanted) => Math.max(0, applesAdded - Math.floor(treesPlanted / 2)),
+                displayText: '出现害虫，每2棵新种树结的果实中有1个被吃掉了！'
+            }
+        ];
+
+        // DOM 元素
+        const elements = {
+            currentRound: document.getElementById('currentRound'),
+            roundPhase: document.getElementById('roundPhase'),
+            appleCount: document.getElementById('appleCount'),
+            treeCount: document.getElementById('treeCount'),
+            totalApples: document.getElementById('totalApples'),
+            currentAction: document.getElementById('currentAction'),
+            actionTotal: document.getElementById('actionTotal'),
+            farmArea: document.getElementById('farmArea'),
+            appleStickers: document.getElementById('appleStickers'),
+            weatherIcon: document.getElementById('weatherIcon'),
+            weatherTextDisplay: document.getElementById('weatherTextDisplay'),
+            pickCount: document.getElementById('pickCount'),
+            pickPlus: document.getElementById('pickPlus'),
+            pickMinus: document.getElementById('pickMinus'),
+            plantCount: document.getElementById('plantCount'),
+            plantPlus: document.getElementById('plantPlus'),
+            plantMinus: document.getElementById('plantMinus'),
+            confirmBtn: document.getElementById('confirmBtn'),
+            roundResult: document.getElementById('roundResult'),
+            actionLog: document.getElementById('actionLog'),
+            gameOverScreen: document.getElementById('gameOverScreen'),
+            finalAppleCount: document.getElementById('finalAppleCount'),
+            finalTreeCount: document.getElementById('finalTreeCount'),
+            finalTotalApples: document.getElementById('finalTotalApples'),
+            rulesBtn: document.getElementById('rulesBtn'),
+            mobileRulesBtn: document.getElementById('mobileRulesBtn'),
+            closeRulesBtn: document.getElementById('closeRulesBtn'),
+            rulesModal: document.getElementById('rulesModal'),
+            resetBtn: document.getElementById('resetBtn'),
+            mobileResetBtn: document.getElementById('mobileResetBtn'),
+            playAgainBtn: document.getElementById('playAgainBtn'),
+            mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+            mobileMenu: document.getElementById('mobileMenu'),
+            roundInstruction: document.getElementById('roundInstruction'),
+            finalRoundNotice: document.getElementById('finalRoundNotice'),
+            weatherCardArea: document.getElementById('weatherCardArea'),
+            weatherCardIconContainer: document.getElementById('weatherCardIconContainer'),
+            weatherCardTitle: document.getElementById('weatherCardTitle'),
+            weatherCardDescription: document.getElementById('weatherCardDescription'),
+            // 统计相关元素
+            statsBtn: document.getElementById('statsBtn'),
+            mobileStatsBtn: document.getElementById('mobileStatsBtn'),
+            statsModal: document.getElementById('statsModal'),
+            closeStatsBtn: document.getElementById('closeStatsBtn'),
+            totalTreesPlanted: document.getElementById('totalTreesPlanted'),
+            totalApplesPicked: document.getElementById('totalApplesPicked'),
+            roundStatsTable: document.getElementById('roundStatsTable'),
+            // 最终图表
+            finalFarmChart: document.getElementById('finalFarmChart')
+        };
+
+        // 初始化图表
+        let farmChart;
+        function initChart() {
+            const ctx = document.getElementById('farmChart').getContext('2d');
+            farmChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['初始'],
+                    datasets: [{
+                        label: '苹果数量',
+                        data: [30],
+                        borderColor: '#FF5722',
+                        backgroundColor: 'rgba(255, 87, 34, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: '树木数量',
+                        data: [0],
+                        borderColor: '#689F38',
+                        backgroundColor: 'rgba(104, 159, 56, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '数量'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '轮次'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+
+        // 创建最终趋势图
+        function createFinalChart() {
+            const ctx = elements.finalFarmChart.getContext('2d');
+            
+            // 准备数据
+            const labels = ['初始'];
+            const appleData = [30];
+            const treeData = [0];
+            
+            gameState.roundHistory.forEach(round => {
+                labels.push(`第${round.round}轮`);
+                // 计算该轮结束时的苹果和树木数量
+                const lastAppleIndex = appleData.length - 1;
+                const newAppleCount = Math.max(0, appleData[lastAppleIndex] + round.netChange);
+                appleData.push(newAppleCount);
+                
+                const lastTreeIndex = treeData.length - 1;
+                const newTreeCount = treeData[lastTreeIndex] + round.totalPlanted;
+                treeData.push(newTreeCount);
+            });
+            
+            // 创建图表
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '苹果数量',
+                        data: appleData,
+                        borderColor: '#FF5722',
+                        backgroundColor: 'rgba(255, 87, 34, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }, {
+                        label: '树木数量',
+                        data: treeData,
+                        borderColor: '#689F38',
+                        backgroundColor: 'rgba(104, 159, 56, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '数量'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '轮次'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: '农场完整变化趋势图',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 更新苹果贴纸显示
+        function updateAppleStickers() {
+            elements.appleStickers.innerHTML = '';
+            
+            // 添加苹果贴纸
+            for (let i = 0; i < gameState.appleCount; i++) {
+                const apple = document.createElement('div');
+                apple.className = 'w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white transform rotate-[-15deg] hover:rotate-0 transition-transform';
+                apple.innerHTML = '<i class="fa fa-apple"></i>';
+                elements.appleStickers.appendChild(apple);
+            }
+            
+            // 如果苹果数量为0，显示提示
+            if (gameState.appleCount === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'text-center text-gray-500 w-full py-4';
+                emptyMsg.innerHTML = '<i class="fa fa-exclamation-triangle mr-2"></i>农场里没有苹果了';
+                elements.appleStickers.appendChild(emptyMsg);
+            }
+        }
+
+        // 添加操作记录
+        function addActionLog(round, pickCount, plantCount) {
+            const logEntry = document.createElement('div');
+            logEntry.className = 'mb-2 p-2 bg-gray-50 rounded border-l-4 border-primary';
+            
+            logEntry.innerHTML = `
+                <div class="font-bold">第${round}轮</div>
+                <div class="flex flex-wrap gap-4 mt-1">
+                    <span class="flex items-center"><i class="fa fa-hand-paper-o text-accent mr-1"></i>摘了${pickCount}个苹果</span>
+                    <span class="flex items-center"><i class="fa fa-tree text-secondary mr-1"></i>种了${plantCount}棵树</span>
+                </div>
+            `;
+            
+            // 如果是第一条记录，清空"等待操作..."提示
+            if (elements.actionLog.innerHTML.includes('等待操作...')) {
+                elements.actionLog.innerHTML = '';
+            }
+            
+            // 添加到日志顶部
+            elements.actionLog.insertBefore(logEntry, elements.actionLog.firstChild);
+        }
+
+        // 显示天气卡片
+        function showWeatherCard(weather) {
+            if (!weather) return;
+            
+            elements.weatherCardArea.classList.remove('hidden');
+            elements.weatherCardIconContainer.className = `w-16 h-16 rounded-full flex items-center justify-center text-3xl mr-4 ${weather.bgColor}`;
+            elements.weatherCardIconContainer.innerHTML = `<i class="fa ${weather.icon} ${weather.color}"></i>`;
+            elements.weatherCardTitle.textContent = weather.name;
+            elements.weatherCardTitle.className = `text-2xl font-bold ${weather.color}`;
+            elements.weatherCardDescription.textContent = weather.displayText;
+        }
+
+        // 更新游戏状态显示
+        function updateGameDisplay() {
+            elements.currentRound.textContent = gameState.currentRound;
+            elements.actionTotal.textContent = actionCounts.pick + actionCounts.plant;
+            
+            // 更新轮次阶段和说明
+            if (gameState.currentRound <= 3) {
+                elements.roundPhase.textContent = '基础轮';
+                elements.roundInstruction.textContent = `请输入本轮班级的操作：摘苹果数量和种树数量（数量不限制）`;
+                elements.finalRoundNotice.classList.add('hidden');
+                elements.weatherCardArea.classList.add('hidden');
+            } else if (gameState.currentRound <= 6) {
+                elements.roundPhase.textContent = '进阶轮 (有天气)';
+                elements.roundInstruction.textContent = `请输入本轮班级的操作：摘苹果数量和种树数量（数量不限制）`;
+                elements.finalRoundNotice.classList.add('hidden');
+                // 显示天气卡片
+                if (gameState.currentWeather) {
+                    showWeatherCard(gameState.currentWeather);
+                }
+            } else {
+                elements.roundPhase.textContent = '决战轮 (有天气)';
+                elements.roundInstruction.textContent = `请输入本轮班级的操作：摘苹果数量和种树数量（数量不限制）。最后几轮！争取成为最佳农场小主人团队`;
+                elements.finalRoundNotice.classList.remove('hidden');
+                // 决战轮也显示天气卡片
+                if (gameState.currentWeather) {
+                    showWeatherCard(gameState.currentWeather);
+                } else {
+                    elements.weatherCardArea.classList.add('hidden');
+                }
+            }
+            
+            elements.appleCount.textContent = gameState.appleCount;
+            elements.treeCount.textContent = gameState.treeCount;
+            elements.totalApples.textContent = gameState.totalApples;
+            
+            // 更新当前操作统计
+            elements.currentAction.textContent = `摘了${actionCounts.pick}个，种了${actionCounts.plant}棵 (共${actionCounts.pick + actionCounts.plant}个)`;
+            
+            // 同步显示当前选择的操作数量
+            elements.pickCount.textContent = actionCounts.pick;
+            elements.plantCount.textContent = actionCounts.plant;
+            
+            // 启用/禁用确认按钮（至少要有一个操作）
+            const hasAction = actionCounts.pick > 0 || actionCounts.plant > 0;
+            const isPickValid = actionCounts.pick <= gameState.appleCount;
+            elements.confirmBtn.disabled = !hasAction || !isPickValid;
+            
+            // 显示提示信息
+            if (!hasAction) {
+                elements.roundInstruction.classList.add('text-amber-600');
+                elements.roundInstruction.textContent = `请至少选择一项操作（摘苹果或种树）`;
+            } else if (!isPickValid) {
+                elements.roundInstruction.classList.add('text-amber-600');
+                elements.roundInstruction.textContent = `摘苹果数量不能超过当前农场苹果数(${gameState.appleCount})`;
+            } else {
+                elements.roundInstruction.classList.remove('text-amber-600');
+                elements.roundInstruction.textContent = `请输入本轮班级的操作：摘苹果数量和种树数量（数量不限制）`;
+            }
+            
+            // 限制加减按钮（不能为负数）
+            elements.pickMinus.disabled = actionCounts.pick === 0;
+            elements.plantMinus.disabled = actionCounts.plant === 0;
+            
+            // 样式处理
+            if (elements.pickMinus.disabled) {
+                elements.pickMinus.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                elements.pickMinus.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            
+            if (elements.plantMinus.disabled) {
+                elements.plantMinus.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                elements.plantMinus.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            
+            // 更新天气状态
+            if (gameState.currentWeather) {
+                elements.weatherIcon.className = `fa ${gameState.currentWeather.icon} text-2xl ${gameState.currentWeather.color} mr-3`;
+                elements.weatherTextDisplay.textContent = `${gameState.currentWeather.name} - ${gameState.currentWeather.description}`;
+            } else {
+                elements.weatherIcon.className = 'fa fa-sun-o text-2xl text-sunshine mr-3';
+                elements.weatherTextDisplay.textContent = '暂无特殊天气';
+            }
+            
+            // 更新苹果贴纸
+            updateAppleStickers();
+            
+            // 更新统计数据显示
+            updateStatsDisplay();
+        }
+
+        // 更新统计数据显示
+        function updateStatsDisplay() {
+            elements.totalTreesPlanted.textContent = gameState.totalTreesPlanted;
+            elements.totalApplesPicked.textContent = gameState.totalApplesPicked;
+            
+            // 更新轮次统计表格
+            if (gameState.roundHistory.length === 0) {
+                elements.roundStatsTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 px-4 text-center text-gray-500">暂无数据</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let tableHtml = '';
+            gameState.roundHistory.forEach(round => {
+                const weatherName = round.weather ? round.weather.name : '无';
+                const changeClass = round.netChange > 0 ? 'text-green-600' : 
+                                   round.netChange < 0 ? 'text-red-600' : 'text-gray-600';
+                const changeSymbol = round.netChange > 0 ? '+' : '';
+                
+                tableHtml += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-2 px-4">第${round.round}轮</td>
+                        <td class="py-2 px-4">${round.totalPlanted}</td>
+                        <td class="py-2 px-4">${round.totalPicked}</td>
+                        <td class="py-2 px-4 ${changeClass}">${changeSymbol}${round.netChange}</td>
+                        <td class="py-2 px-4">${weatherName}</td>
+                    </tr>
+                `;
+            });
+            
+            elements.roundStatsTable.innerHTML = tableHtml;
+        }
+
+        // 处理操作并进入下一轮
+        function processActionsAndNextRound() {
+            const pickCount = actionCounts.pick;
+            const plantCount = actionCounts.plant;
+            
+            // 检查是否有选择操作
+            if (pickCount === 0 && plantCount === 0) {
+                return;
+            }
+            
+            // 检查是否有足够苹果可摘
+            if (pickCount > gameState.appleCount) {
+                return;
+            }
+            
+            // 记录操作
+            gameState.currentRoundPicks = pickCount;
+            gameState.currentRoundPlants = plantCount;
+            
+            // 更新总统计
+            gameState.totalTreesPlanted += plantCount;
+            gameState.totalApplesPicked += pickCount;
+            gameState.totalApples += pickCount;
+            
+            // 计算苹果变化
+            let applesAdded = plantCount * 2;
+            
+            // 进阶轮和决战轮都添加天气效果
+            let weatherEvent = null;
+            if (gameState.currentRound >= 4 && gameState.currentRound <= 10) {
+                weatherEvent = weatherEvents[Math.floor(Math.random() * weatherEvents.length)];
+                applesAdded = weatherEvent.effect(applesAdded, plantCount, pickCount);
+            }
+            
+            // 计算最终苹果数量变化（会继承到下一轮）
+            const netChange = applesAdded - pickCount;
+            gameState.appleCount = Math.max(0, gameState.appleCount + netChange);
+            
+            // 更新树木数量（会继承到下一轮）
+            gameState.treeCount += plantCount;
+            
+            // 记录历史
+            gameState.roundHistory.push({
+                round: gameState.currentRound,
+                totalPicked: pickCount,
+                totalPlanted: plantCount,
+                netChange,
+                weather: weatherEvent
+            });
+            
+            // 显示上轮结果
+            let resultHtml = `<div class="space-y-2">`;
+            resultHtml += `<p>第${gameState.currentRound}轮班级一共摘了 <span class="font-bold text-accent">${pickCount}</span> 个苹果，种了 <span class="font-bold text-secondary">${plantCount}</span> 棵树。</p>`;
+            
+            if (weatherEvent) {
+                resultHtml += `<p class="flex items-center ${weatherEvent.color}"><i class="fa ${weatherEvent.icon} mr-2"></i>天气影响：${weatherEvent.displayText}</p>`;
+            }
+            
+            if (netChange > 0) {
+                resultHtml += `<p class="text-green-600">农场苹果增加了 <span class="font-bold">${netChange}</span> 个！</p>`;
+            } else if (netChange < 0) {
+                resultHtml += `<p class="text-red-600">农场苹果减少了 <span class="font-bold">${Math.abs(netChange)}</span> 个。</p>`;
+            } else {
+                resultHtml += `<p>农场苹果数量没有变化。</p>`;
+            }
+            
+            resultHtml += `</div>`;
+            
+            elements.roundResult.innerHTML = resultHtml;
+            
+            // 添加到操作记录
+            addActionLog(gameState.currentRound, pickCount, plantCount);
+            
+            // 更新图表
+            if (farmChart) {
+                farmChart.data.labels.push(`第${gameState.currentRound}轮`);
+                farmChart.data.datasets[0].data.push(gameState.appleCount);
+                farmChart.data.datasets[1].data.push(gameState.treeCount);
+                farmChart.update();
+            }
+            
+            // 重置选择的操作数量
+            actionCounts.pick = 0;
+            actionCounts.plant = 0;
+            
+            // 增加轮次
+            gameState.currentRound++;
+            
+            // 检查游戏是否结束
+            if (gameState.currentRound > gameState.totalRounds) {
+                endGame();
+                return;
+            }
+            
+            // 进阶轮和决战轮都有随机天气
+            if (gameState.currentRound >= 4 && gameState.currentRound <= 10) {
+                gameState.currentWeather = weatherEvents[Math.floor(Math.random() * weatherEvents.length)];
+            } else {
+                gameState.currentWeather = null;
+            }
+            
+            // 更新显示
+            updateGameDisplay();
+        }
+
+        // 游戏结束
+        function endGame() {
+            // 更新游戏结束界面
+            elements.finalAppleCount.textContent = gameState.appleCount;
+            elements.finalTreeCount.textContent = gameState.treeCount;
+            elements.finalTotalApples.textContent = gameState.totalApples;
+            
+            // 创建最终趋势图
+            createFinalChart();
+            
+            // 显示游戏结束界面
+            elements.gameOverScreen.classList.remove('hidden');
+        }
+
+        // 重置游戏
+        function resetGame() {
+            // 重置游戏状态
+            gameState.currentRound = 1;
+            gameState.appleCount = 30;        // 重置为初始值
+            gameState.treeCount = 0;          // 重置为初始值
+            gameState.totalApples = 0;
+            gameState.currentRoundPicks = 0;
+            gameState.currentRoundPlants = 0;
+            gameState.roundHistory = [];
+            gameState.currentWeather = null;
+            gameState.totalTreesPlanted = 0;
+            gameState.totalApplesPicked = 0;
+            actionCounts.pick = 0;
+            actionCounts.plant = 0;
+            
+            // 重置图表
+            if (farmChart) {
+                farmChart.destroy();
+            }
+            initChart();
+            
+            // 重置UI
+            elements.roundResult.innerHTML = '<p class="text-gray-500 text-center italic">请输入操作并确认</p>';
+            elements.actionLog.innerHTML = '<p class="text-gray-500 text-center italic">等待操作...</p>';
+            elements.gameOverScreen.classList.add('hidden');
+            elements.statsModal.classList.add('hidden');
+            elements.finalRoundNotice.classList.add('hidden');
+            elements.weatherCardArea.classList.add('hidden');
+            
+            // 更新显示
+            updateGameDisplay();
+        }
+
+        // 调整操作数量
+        function adjustActionCount(type, change) {
+            if (type === 'pick') {
+                // 限制摘苹果数量不能为负，且不超过当前苹果数
+                const newPickCount = actionCounts.pick + change;
+                if (newPickCount >= 0 && newPickCount <= gameState.appleCount) {
+                    actionCounts.pick = newPickCount;
+                }
+            } else if (type === 'plant') {
+                // 限制种树数量不能为负，没有上限
+                const newPlantCount = actionCounts.plant + change;
+                if (newPlantCount >= 0) {
+                    actionCounts.plant = newPlantCount;
+                }
+            }
+            
+            updateGameDisplay();
+        }
+
+        // 事件监听器
+        function setupEventListeners() {
+            // 操作数量调整按钮
+            elements.pickPlus.addEventListener('click', () => adjustActionCount('pick', 1));
+            elements.pickMinus.addEventListener('click', () => adjustActionCount('pick', -1));
+            elements.plantPlus.addEventListener('click', () => adjustActionCount('plant', 1));
+            elements.plantMinus.addEventListener('click', () => adjustActionCount('plant', -1));
+            
+            // 确认操作并进入下一轮
+            elements.confirmBtn.addEventListener('click', processActionsAndNextRound);
+            
+            // 规则模态框
+            elements.rulesBtn.addEventListener('click', () => {
+                elements.rulesModal.classList.remove('hidden');
+            });
+            
+            elements.mobileRulesBtn.addEventListener('click', () => {
+                elements.rulesModal.classList.remove('hidden');
+                elements.mobileMenu.classList.add('hidden');
+            });
+            
+            elements.closeRulesBtn.addEventListener('click', () => {
+                elements.rulesModal.classList.add('hidden');
+            });
+            
+            // 点击模态框外部关闭
+            elements.rulesModal.addEventListener('click', (e) => {
+                if (e.target === elements.rulesModal) {
+                    elements.rulesModal.classList.add('hidden');
+                }
+            });
+            
+            // 统计模态框
+            elements.statsBtn.addEventListener('click', () => {
+                elements.statsModal.classList.remove('hidden');
+            });
+            
+            elements.mobileStatsBtn.addEventListener('click', () => {
+                elements.statsModal.classList.remove('hidden');
+                elements.mobileMenu.classList.add('hidden');
+            });
+            
+            elements.closeStatsBtn.addEventListener('click', () => {
+                elements.statsModal.classList.add('hidden');
+            });
+            
+            elements.statsModal.addEventListener('click', (e) => {
+                if (e.target === elements.statsModal) {
+                    elements.statsModal.classList.add('hidden');
+                }
+            });
+            
+            // 重置游戏
+            elements.resetBtn.addEventListener('click', resetGame);
+            elements.mobileResetBtn.addEventListener('click', () => {
+                resetGame();
+                elements.mobileMenu.classList.add('hidden');
+            });
+            elements.playAgainBtn.addEventListener('click', resetGame);
+            
+            // 移动端菜单
+            elements.mobileMenuBtn.addEventListener('click', () => {
+                elements.mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        // 初始化游戏
+        function initGame() {
+            initChart();
+            updateGameDisplay();
+            setupEventListeners();
+        }
+
+        // 启动游戏
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

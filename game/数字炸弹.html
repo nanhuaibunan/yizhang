@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>💣 数字炸弹 | 猜中即爆炸的极限挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动文字影响体验，但不影响输入框 */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', 'Noto Sans', sans-serif;
+            padding: 20px;
+        }
+
+        /* 游戏主卡片 */
+        .game-container {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(22, 34, 48, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 68px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            padding: 28px 24px 36px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 160, 60, 0.3);
+        }
+
+        /* 头部炸弹区域 */
+        .bomb-header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .bomb-icon {
+            font-size: 5.2rem;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4));
+            display: inline-block;
+            transition: transform 0.15s ease;
+            cursor: default;
+        }
+        .title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFB347, #FF6B3D);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+            margin-top: -8px;
+        }
+        .sub {
+            color: #bbc8d9;
+            font-size: 0.85rem;
+            background: #00000030;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+            margin-top: 6px;
+        }
+
+        /* 核心面板 */
+        .info-panel {
+            background: #0e1a24c9;
+            border-radius: 48px;
+            padding: 18px 20px;
+            margin: 18px 0;
+            box-shadow: inset 0 1px 3px #00000055, 0 8px 14px rgba(0,0,0,0.2);
+            border: 1px solid #ffa03c40;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .stat-card {
+            background: #0000003d;
+            border-radius: 60px;
+            padding: 8px 18px;
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #ffbc7a;
+            font-weight: 500;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #f5e7d9;
+            line-height: 1;
+            margin-top: 5px;
+            text-shadow: 0 2px 2px black;
+        }
+        .range-bomb {
+            background: #2d1f12b3;
+            border-radius: 40px;
+            padding: 12px 16px;
+            text-align: center;
+            margin: 12px 0 10px;
+            border-left: 5px solid #ff914d;
+        }
+        .range-text {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #ffe2b5;
+        }
+        .range-numbers {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: monospace;
+            letter-spacing: 4px;
+            background: #0000005e;
+            display: inline-block;
+            padding: 4px 18px;
+            border-radius: 60px;
+            margin-top: 8px;
+            color: #ffb347;
+        }
+        .message-area {
+            background: #00000055;
+            border-radius: 34px;
+            padding: 12px 18px;
+            margin: 14px 0;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #ffdebc;
+            transition: all 0.2s;
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+
+        /* 输入控制区 */
+        .control-group {
+            display: flex;
+            gap: 14px;
+            margin: 24px 0 18px;
+            flex-wrap: wrap;
+        }
+        .guess-input {
+            flex: 2;
+            background: #0b141e;
+            border: 2px solid #ff9f4a;
+            border-radius: 60px;
+            padding: 14px 24px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            color: #ffcf9a;
+            font-family: monospace;
+            outline: none;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+        .guess-input:focus {
+            border-color: #ff6a2e;
+            box-shadow: 0 0 0 3px #ff9f4a60;
+            background: #09121c;
+        }
+        .guess-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        button {
+            background: linear-gradient(120deg, #ff9330, #ff5722);
+            border: none;
+            border-radius: 60px;
+            padding: 0 28px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            font-family: inherit;
+            color: #1e1a15;
+            cursor: pointer;
+            transition: 0.15s linear;
+            box-shadow: 0 5px 0 #9b3f0e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #9b3f0e;
+        }
+        button:disabled {
+            opacity: 0.55;
+            transform: translateY(0);
+            cursor: not-allowed;
+            filter: grayscale(0.1);
+        }
+        .btn-guess {
+            flex: 1;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+        .btn-new {
+            background: linear-gradient(120deg, #475569, #1e2a3a);
+            box-shadow: 0 5px 0 #0f1720;
+            color: #ffd8b0;
+        }
+        /* 历史记录 */
+        .history-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 22px 0 12px 6px;
+            color: #ffc285;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        .history-list {
+            background: #0d1620b3;
+            border-radius: 28px;
+            padding: 10px 8px;
+            max-height: 210px;
+            overflow-y: auto;
+            list-style: none;
+            backdrop-filter: blur(4px);
+        }
+        .history-list li {
+            background: #00000040;
+            margin: 8px 6px;
+            padding: 8px 16px;
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-between;
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: 500;
+            border-left: 4px solid #ff914d;
+            color: #e7cfb0;
+        }
+        .history-badge {
+            background: #ff914d30;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+        .boom-animation {
+            animation: bombShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both, flashRed 0.5s ease-in-out;
+        }
+        @keyframes bombShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-6px, 2px) rotate(-3deg);}
+            40% { transform: translate(6px, -2px) rotate(3deg);}
+            60% { transform: translate(-4px, 1px) rotate(-2deg);}
+            80% { transform: translate(4px, -1px) rotate(2deg);}
+            100% { transform: translate(0,0) rotate(0);}
+        }
+        @keyframes flashRed {
+            0% { background-color: rgba(255, 80, 40, 0); box-shadow: 0 0 0 0 #ff4400; }
+            30% { background-color: rgba(255, 60, 0, 0.5); box-shadow: 0 0 0 12px rgba(255, 68, 0, 0.3);}
+            100% { background-color: rgba(255, 80, 40, 0); box-shadow: 0 0 0 0 transparent; }
+        }
+        .range-highlight {
+            transition: all 0.1s ease;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #6f7e8f;
+            margin-top: 22px;
+        }
+        @media (max-width: 480px) {
+            .game-container { padding: 20px 16px; }
+            .stat-value { font-size: 1.5rem; }
+            .range-numbers { font-size: 1.2rem; letter-spacing: 2px; }
+            .guess-input { padding: 10px 16px; font-size: 1.2rem;}
+            button { padding: 0 18px; font-size: 1rem;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameContainer">
+    <div class="bomb-header">
+        <div class="bomb-icon" id="bombIcon">💣</div>
+        <div class="title">数字炸弹</div>
+        <div class="sub">⚡ 猜中即引爆 ⚡</div>
+    </div>
+
+    <div class="info-panel">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">💥 引爆次数</div>
+                <div class="stat-value" id="guessCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🎯 游戏状态</div>
+                <div class="stat-value" id="gameStatusText">🔍 游戏中</div>
+            </div>
+        </div>
+        <div class="range-bomb">
+            <div class="range-text">💣 炸弹藏匿区间</div>
+            <div class="range-numbers" id="rangeDisplay">1 – 100</div>
+        </div>
+        <div class="message-area" id="messageBox">
+            🔥 输入数字，点燃引线 🔥
+        </div>
+    </div>
+
+    <div class="control-group">
+        <input type="number" id="guessInput" class="guess-input" placeholder="?" min="1" max="100" step="1" autocomplete="off">
+        <button id="guessBtn" class="btn-guess">💥 引爆</button>
+        <button id="newGameBtn" class="btn-new">🔄 新游戏</button>
+    </div>
+
+    <div class="history-title">
+        📜 爆炸日志 &nbsp;<span style="font-size: 0.7rem;">(猜过的数字)</span>
+    </div>
+    <ul class="history-list" id="historyList">
+        <li style="justify-content:center; opacity:0.7;">✨ 暂无猜测，勇敢输入 ✨</li>
+    </ul>
+    <footer>⚡ 每猜一次，炸弹区间会缩小！直到“BOOM”⚡</footer>
+</div>
+
+<script>
+    // ---------- 游戏核心状态 ----------
+    let secretNumber = null;        // 炸弹数字
+    let currentMin = 1;
+    let currentMax = 100;
+    let guessCount = 0;
+    let isGameOver = false;
+    let historyEntries = [];        // 存放 { guess, resultText, isBoom }
+
+    // DOM 元素
+    const guessInput = document.getElementById('guessInput');
+    const guessBtn = document.getElementById('guessBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const guessCountSpan = document.getElementById('guessCount');
+    const rangeDisplaySpan = document.getElementById('rangeDisplay');
+    const messageBox = document.getElementById('messageBox');
+    const historyList = document.getElementById('historyList');
+    const gameStatusText = document.getElementById('gameStatusText');
+    const bombIcon = document.getElementById('bombIcon');
+
+    // ---------- 辅助函数 ----------
+    function updateUI() {
+        // 更新猜测次数显示
+        guessCountSpan.innerText = guessCount;
+        // 更新动态区间显示
+        rangeDisplaySpan.innerText = `${currentMin} – ${currentMax}`;
+        // 根据游戏状态更新状态文字和按钮禁用状态
+        if (isGameOver) {
+            gameStatusText.innerText = '💣 已爆炸 💣';
+            guessBtn.disabled = true;
+            guessInput.disabled = true;
+        } else {
+            gameStatusText.innerText = '🔥 引爆倒计时 🔥';
+            guessBtn.disabled = false;
+            guessInput.disabled = false;
+        }
+        // 动态调整输入框的min/max属性（基于当前推理区间）
+        if (!isGameOver) {
+            guessInput.min = currentMin;
+            guessInput.max = currentMax;
+            guessInput.placeholder = `${currentMin} ~ ${currentMax}`;
+        } else {
+            guessInput.placeholder = "游戏结束，开新局吧";
+        }
+        // 渲染历史记录
+        renderHistory();
+    }
+
+    // 渲染历史面板
+    function renderHistory() {
+        historyList.innerHTML = '';
+        if (historyEntries.length === 0) {
+            const emptyLi = document.createElement('li');
+            emptyLi.style.justifyContent = 'center';
+            emptyLi.style.opacity = '0.7';
+            emptyLi.innerText = '💀 暂无猜测，输入数字排雷 💀';
+            historyList.appendChild(emptyLi);
+            return;
+        }
+        // 倒序显示最新在上方更好看，但为了阅读习惯正向（旧→新）按时间顺序, 我们正向展示（最早在上方也可以滚动）
+        // 但为了更像日志，保持旧在上，新追加在底部更自然，使用正向遍历
+        for (let entry of historyEntries) {
+            const li = document.createElement('li');
+            const guessSpan = document.createElement('span');
+            guessSpan.style.fontWeight = 'bold';
+            guessSpan.innerText = `🔢 ${entry.guess}`;
+            const resultSpan = document.createElement('span');
+            resultSpan.className = 'history-badge';
+            if (entry.isBoom) {
+                resultSpan.style.background = "#ff4d1e80";
+                resultSpan.style.color = "white";
+                resultSpan.style.textShadow = "0 0 2px red";
+                resultSpan.innerText = `💣 BOOM ! 炸弹引爆 💣`;
+            } else {
+                resultSpan.innerText = entry.resultText;
+            }
+            li.appendChild(guessSpan);
+            li.appendChild(resultSpan);
+            historyList.appendChild(li);
+        }
+        // 自动滚动到底部（方便看到最新）
+        if (historyList.children.length > 0) {
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+    }
+
+    // 添加历史记录 (非炸弹)
+    function addHistoryItem(guessNum, resultMsg, isBoom = false) {
+        historyEntries.push({
+            guess: guessNum,
+            resultText: resultMsg,
+            isBoom: isBoom
+        });
+        renderHistory();
+    }
+
+    // 产生爆炸特效（视觉震动，背景闪红，炸弹抖动）
+    function playBoomEffect() {
+        const container = document.querySelector('.game-container');
+        container.classList.add('boom-animation');
+        bombIcon.style.transform = 'scale(1.2)';
+        // 额外制作红色闪烁背景色临时特效不用额外类，直接加内联
+        const originalBg = container.style.backgroundColor;
+        container.style.transition = 'background 0.1s';
+        container.style.backgroundColor = '#ff4000aa';
+        setTimeout(() => {
+            container.style.backgroundColor = '';
+            container.style.transition = '';
+        }, 350);
+        setTimeout(() => {
+            container.classList.remove('boom-animation');
+            bombIcon.style.transform = '';
+        }, 500);
+        // 震动炸弹图标
+        bombIcon.style.animation = 'bombShake 0.4s ease-in-out';
+        setTimeout(() => {
+            bombIcon.style.animation = '';
+        }, 450);
+    }
+
+    // 游戏结束: 猜中炸弹！
+    function endGameWithBoom(finalGuess) {
+        if (isGameOver) return;
+        isGameOver = true;
+        guessCount++;   // 最后一次引爆计入总次数
+        updateUI();     // 更新计数、按钮禁用、区间保留
+        // 添加猜中历史 （特殊标记）
+        addHistoryItem(finalGuess, '💥 命中炸弹！爆炸成功 💥', true);
+        // 显示胜利消息
+        messageBox.innerHTML = `💣💥 轰！！！ 数字 ${secretNumber} 就是炸弹！ GAME OVER 💥💣`;
+        messageBox.style.background = "#c93a1eb3";
+        messageBox.style.color = "#fff3e0";
+        messageBox.style.fontWeight = "bold";
+        // 播放特效
+        playBoomEffect();
+        // 游戏状态文字更新在updateUI中已有，额外加强炸弹图标
+        bombIcon.innerText = '💥💣💥';
+        setTimeout(() => {
+            if (isGameOver) bombIcon.innerText = '💣💥';
+        }, 800);
+    }
+
+    // 重置新游戏
+    function newGame() {
+        // 重置范围
+        currentMin = 1;
+        currentMax = 100;
+        // 生成新的炸弹数字 (1-100 包含)
+        secretNumber = Math.floor(Math.random() * 100) + 1;
+        // 重置计数器
+        guessCount = 0;
+        isGameOver = false;
+        historyEntries = [];
+        // 清空输入框
+        guessInput.value = '';
+        // 重置UI消息样式
+        messageBox.innerHTML = '🎲 新炸弹已埋藏！输入1~100之间拆弹 🎲';
+        messageBox.style.background = '';
+        messageBox.style.color = '#ffdebc';
+        messageBox.style.fontWeight = '600';
+        bombIcon.innerText = '💣';
+        // 激活输入框及按钮（updateUI会处理禁用状态）
+        guessInput.disabled = false;
+        guessBtn.disabled = false;
+        // 更新所有界面组件
+        updateUI();
+        // 额外清空可能残留的输入placeholder
+        guessInput.focus();
+        // 确保secretNumber不暴露 (调试用但保留测试保证有值)
+        console.log(`新游戏炸弹数字: ${secretNumber} (仅内部，玩家未知)`);
+        // 附加info小提示（不用alert）
+        messageBox.style.transition = '0.2s';
+        setTimeout(() => {
+            if (!isGameOver && messageBox.innerHTML.includes('新炸弹')) {
+                messageBox.style.background = '#00000055';
+            }
+        }, 1200);
+    }
+
+    // 处理玩家猜测 (核心逻辑)
+    function handleGuess() {
+        if (isGameOver) {
+            messageBox.innerHTML = '💀 游戏已经结束了，点击"新游戏"继续挑战吧 💀';
+            messageBox.style.background = "#4a1e0eb3";
+            return;
+        }
+
+        let rawValue = guessInput.value.trim();
+        if (rawValue === "") {
+            messageBox.innerHTML = '⚠️ 请输入一个数字再引爆！炸弹还在沉睡 ⚠️';
+            return;
+        }
+        let guess = Number(rawValue);
+        if (isNaN(guess) || !Number.isInteger(guess)) {
+            messageBox.innerHTML = '❌ 必须输入整数数字！炸弹只认数字 ❌';
+            guessInput.value = '';
+            return;
+        }
+        // 有效性检测：必须在当前推理区间内
+        if (guess < currentMin || guess > currentMax) {
+            messageBox.innerHTML = `⚠️ 危险！炸弹区间为 [${currentMin} ~ ${currentMax}]，不能再区间外猜测！请缩小包围圈 ⚠️`;
+            guessInput.value = '';
+            return;
+        }
+
+        // 与炸弹数字比较
+        if (guess === secretNumber) {
+            // 猜中炸弹，游戏结束
+            endGameWithBoom(guess);
+            updateUI();
+            return;
+        }
+
+        // --- 未猜中，处理猜错逻辑 ---
+        // 增加猜测次数
+        guessCount++;
+        let hintMsg = "";
+        let oldMin = currentMin, oldMax = currentMax;
+        
+        // 根据高低提示更新区间
+        if (guess > secretNumber) {
+            hintMsg = `📈 高了 · 炸弹比 ${guess} 小`;
+            // 缩小最大值
+            if (guess - 1 < currentMax) {
+                currentMax = guess - 1;
+            }
+        } else { // guess < secretNumber
+            hintMsg = `📉 低了 · 炸弹比 ${guess} 大`;
+            if (guess + 1 > currentMin) {
+                currentMin = guess + 1;
+            }
+        }
+        // 安全性检查 : 防止区间错误逻辑导致炸弹丢失（理论上炸弹永远在区间内，确保新区间仍然合理）
+        if (currentMin > currentMax) {
+            // 极端情况（几乎不可能除非bug），容错重置为只剩炸弹值
+            currentMin = secretNumber;
+            currentMax = secretNumber;
+            console.warn("区间异常修复");
+        }
+        // 确保炸弹数字仍在区间内（高可靠性）
+        if (secretNumber < currentMin) currentMin = secretNumber;
+        if (secretNumber > currentMax) currentMax = secretNumber;
+        
+        // 更新消息内容
+        messageBox.innerHTML = `${hintMsg}  |  剩余范围缩小 ➜ [${currentMin} ~ ${currentMax}]`;
+        // 将本次猜测记录加入历史（未爆炸）
+        addHistoryItem(guess, hintMsg, false);
+        
+        // 更新界面上的计数、区间显示
+        updateUI();
+        
+        // 额外: 如果区间缩小到唯一值且不是炸弹？但正常不会，因为炸弹在内部。若区间缩到只剩一个数字且玩家未猜中那就是bug，但逻辑保证不会
+        if (currentMin === currentMax && currentMin === secretNumber && !isGameOver) {
+            // 意味只剩炸弹，但未猜中不会出现，因为假如区间只剩X且X==炸弹但玩家猜了别的数进不来，因为玩家猜的数等于X才会命中，所以不可能触发
+            // 保险留个提示
+        }
+        
+        // 清空输入框，聚焦
+        guessInput.value = '';
+        guessInput.focus();
+
+        // 如果区间缩小到极限，玩家可能会很快猜中，但无额外逻辑
+        if (currentMin === currentMax && currentMin === secretNumber && !isGameOver) {
+            // 实际上没有猜中，但只剩炸弹数字，给个小提醒
+            messageBox.innerHTML = `💣 警告！炸弹范围已经压缩到唯一数字 ${secretNumber} 。快引爆它！ 💣`;
+        }
+    }
+
+    // 键盘事件: 回车引爆
+    function onEnterKey(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!isGameOver) {
+                handleGuess();
+            } else {
+                // 游戏结束按回车建议新游戏提示
+                messageBox.innerHTML = '⚡ 游戏已结束，请点击“新游戏”继续挑战 ⚡';
+            }
+        }
+    }
+
+    // 额外对输入限制（防止超出当前范围的数字无法有效提醒，但用户可手动输入范围外我们在handle判断提示）
+    // 监听输入框变化辅助提醒
+    function syncInputBoundary() {
+        if (!isGameOver && guessInput.value) {
+            let val = parseInt(guessInput.value);
+            if (!isNaN(val)) {
+                if (val < currentMin) guessInput.value = currentMin;
+                if (val > currentMax) guessInput.value = currentMax;
+            }
+        }
+    }
+
+    // 初始化游戏或重置时保证炸弹有效
+    function initGame() {
+        secretNumber = Math.floor(Math.random() * 100) + 1;
+        currentMin = 1;
+        currentMax = 100;
+        guessCount = 0;
+        isGameOver = false;
+        historyEntries = [];
+        guessInput.value = '';
+        messageBox.innerHTML = '💣 新炸弹已经埋好！输入数字拆弹吧 💣';
+        messageBox.style.background = '';
+        messageBox.style.color = '#ffdebc';
+        bombIcon.innerText = '💣';
+        updateUI();
+        guessInput.focus();
+        console.log(`(初始化) 炸弹数字：${secretNumber}`);
+    }
+
+    // ----- 事件绑定 -----
+    guessBtn.addEventListener('click', handleGuess);
+    newGameBtn.addEventListener('click', () => {
+        newGame();
+        // 额外聚焦
+        guessInput.focus();
+    });
+    guessInput.addEventListener('keypress', onEnterKey);
+    guessInput.addEventListener('blur', syncInputBoundary);
+    // 实时改变时如果手动输入区间外的值，失去焦点时自动修正范围（提升体验）
+    guessInput.addEventListener('change', function() {
+        if (!isGameOver && guessInput.value) {
+            let v = parseInt(guessInput.value);
+            if (!isNaN(v)) {
+                if (v < currentMin) guessInput.value = currentMin;
+                if (v > currentMax) guessInput.value = currentMax;
+            }
+        }
+    });
+    
+    // 启动游戏
+    initGame();
+</script>
+</body>
+</html>

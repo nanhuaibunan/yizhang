@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>迷宫概率挑战：20x20路径探索</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            width: 100%;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+            margin-bottom: 10px;
+            color: #FFD700;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+            max-width: 800px;
+            margin: 10px auto;
+            line-height: 1.5;
+        }
+        
+        /* 主要游戏区域 - 仅包含迷宫 */
+        .maze-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .maze-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .section-title {
+            font-size: 1.6rem;
+            color: #FFD700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .maze-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .maze-grid-container {
+            flex: 1;
+            overflow: auto;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+        
+        /* 迷宫SVG容器 */
+        #maze-svg {
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+        
+        /* 墙壁样式 */
+        .maze-wall {
+            stroke: #2c3e50;
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+        
+        /* 路径点样式 */
+        .path-node {
+            stroke: rgba(255, 255, 255, 0.2);
+            stroke-width: 1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .path-node:hover {
+            transform: scale(1.1);
+        }
+        
+        .path-node.active {
+            stroke: #FFD700;
+            stroke-width: 3;
+            stroke-dasharray: 5,3;
+            animation: dash 1.5s linear infinite;
+        }
+        
+        /* 多条路径提示样式 - 使用不同颜色 */
+        .hint-path-line-0 {
+            stroke: #39FF14; /* 绿色 */
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: pulse 2s infinite;
+            z-index: 5;
+        }
+        
+        .hint-path-line-1 {
+            stroke: #4DABF7; /* 蓝色 */
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: pulse 2s infinite;
+            z-index: 5;
+        }
+        
+        .hint-path-line-2 {
+            stroke: #FF6347; /* 红色 */
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: pulse 2s infinite;
+            z-index: 5;
+        }
+        
+        .hint-path-line-3 {
+            stroke: #FFD700; /* 黄色 */
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: pulse 2s infinite;
+            z-index: 5;
+        }
+        
+        .hint-path-line-4 {
+            stroke: #9D4EDD; /* 紫色 */
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: pulse 2s infinite;
+            z-index: 5;
+        }
+        
+        /* 路径点样式 */
+        .hint-path-node {
+            fill: #FFFFFF;
+            r: 5;
+            z-index: 6;
+        }
+        
+        /* 路径颜色标识 */
+        .path-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+            justify-content: center;
+        }
+        
+        .path-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .path-color-box {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        /* 路径按钮容器 */
+        .path-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+            justify-content: center;
+        }
+        
+        .path-button {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .path-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .path-button.active {
+            box-shadow: 0 0 0 2px white;
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 16;
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                stroke-opacity: 0.6;
+                fill-opacity: 0.6;
+            }
+            50% {
+                stroke-opacity: 1;
+                fill-opacity: 1;
+            }
+            100% {
+                stroke-opacity: 0.6;
+                fill-opacity: 0.6;
+            }
+        }
+        
+        .node-start {
+            fill: url(#start-gradient);
+        }
+        
+        .node-end {
+            fill: url(#end-gradient);
+        }
+        
+        .blue-path { fill: rgba(30, 136, 229, 0.8); }
+        .green-path { fill: rgba(46, 204, 113, 0.8); }
+        .red-path { fill: rgba(231, 76, 60, 0.8); }
+        .yellow-path { fill: rgba(241, 196, 15, 0.8); }
+        .purple-path { fill: rgba(155, 89, 182, 0.8); }
+        
+        /* 玩家样式 */
+        .player {
+            fill: #FFD700;
+            stroke: #FFA500;
+            stroke-width: 2;
+            r: 8;
+            filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.8));
+            z-index: 10;
+        }
+        
+        /* 骰子样式 */
+        #dice-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            display: none;
+        }
+        
+        .dice {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-in-out;
+        }
+        
+        .dice-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .dice-front { transform: translateZ(50px); }
+        .dice-back { transform: rotateY(180deg) translateZ(50px); }
+        .dice-right { transform: rotateY(90deg) translateZ(50px); }
+        .dice-left { transform: rotateY(-90deg) translateZ(50px); }
+        .dice-top { transform: rotateX(90deg) translateZ(50px); }
+        .dice-bottom { transform: rotateX(-90deg) translateZ(50px); }
+        
+        .dice-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #333;
+            border-radius: 50%;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 99;
+            display: none;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .button {
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
+        }
+        
+        .button:active {
+            transform: translateY(1px);
+        }
+        
+        .button.blue {
+            background: linear-gradient(to right, #2193b0, #6dd5ed);
+        }
+        
+        .button.green {
+            background: linear-gradient(to right, #11998e, #38ef7d);
+        }
+        
+        .button.purple {
+            background: linear-gradient(to right, #8E2DE2, #4A00E0);
+        }
+        
+        .button.orange {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+        }
+        
+        /* 信息区域 - 移至迷宫下方 */
+        .info-section {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 1000px) {
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stats {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            margin-bottom: 6px;
+            color: #FFD700;
+        }
+        
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .current-cell-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .cell-type {
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: #FFD700;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .cell-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .detail-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            color: #FFD700;
+        }
+        
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .probability-display {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .prob-bar {
+            height: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .prob-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .log {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 15px;
+            border-radius: 12px;
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .log-entry {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            gap: 8px;
+        }
+        
+        .log-time {
+            color: #FFD700;
+            flex-shrink: 0;
+        }
+        
+        .concept-explanation {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .concept-title {
+            color: #FFD700;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        
+        .concept-content {
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+        
+        .highlight {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .path-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+        
+        .path-type {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        /* 游戏规则样式 */
+        .game-rules {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .rules-title {
+            color: #FFD700;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        
+        .rules-content {
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+        
+        .rules-section {
+            margin-bottom: 15px;
+        }
+        
+        .rules-section-title {
+            color: #FFD700;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .rules-list {
+            padding-left: 20px;
+        }
+        
+        .rules-list li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 8px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 215, 0, 0.7);
+        }
+        
+        @media (max-width: 1000px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-dice"></i> 迷宫概率挑战：20x20路径探索</h1>
+            <div class="subtitle">
+                在20x20迷宫中探索概率与决策策略 - 多条路径通向终点，每条路径都有随机得分概率！
+            </div>
+        </header>
+        
+        <!-- 迷宫区域 - 页面上方 -->
+        <div class="maze-section">
+            <div class="maze-header">
+                <h2 class="section-title"><i class="fas fa-map-marked-alt"></i> 概率迷宫 (20x20)</h2>
+                <div class="maze-controls">
+                    <button class="button orange" id="center-btn"><i class="fas fa-crosshairs"></i> 回到起点</button>
+                    <button class="button green" id="hint-btn"><i class="fas fa-lightbulb"></i> 显示所有路径</button>
+                </div>
+            </div>
+            
+            <!-- 路径颜色图例 -->
+            <div class="path-legend" id="path-legend">
+                <div class="path-legend-item">
+                    <div class="path-color-box" style="background-color: #39FF14;"></div>
+                    <span>路径 1</span>
+                </div>
+                <div class="path-legend-item">
+                    <div class="path-color-box" style="background-color: #4DABF7;"></div>
+                    <span>路径 2</span>
+                </div>
+                <div class="path-legend-item">
+                    <div class="path-color-box" style="background-color: #FF6347;"></div>
+                    <span>路径 3</span>
+                </div>
+                <div class="path-legend-item">
+                    <div class="path-color-box" style="background-color: #FFD700;"></div>
+                    <span>路径 4</span>
+                </div>
+                <div class="path-legend-item">
+                    <div class="path-color-box" style="background-color: #9D4EDD;"></div>
+                    <span>路径 5</span>
+                </div>
+            </div>
+            
+            <!-- 路径按钮容器 -->
+            <div class="path-buttons" id="path-buttons-container">
+                <!-- 路径按钮将通过JS动态生成 -->
+            </div>
+            
+            <div class="maze-grid-container">
+                <!-- 迷宫将通过SVG绘制 -->
+                <svg id="maze-svg" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 定义渐变 -->
+                    <defs>
+                        <linearGradient id="start-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00b09b;stop-opacity:0.9" />
+                            <stop offset="100%" style="stop-color:#96c93d;stop-opacity:0.9" />
+                        </linearGradient>
+                        <linearGradient id="end-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ff416c;stop-opacity:0.9" />
+                            <stop offset="100%" style="stop-color:#ff4b2b;stop-opacity:0.9" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- 墙壁和路径将通过JS动态生成 -->
+                    <g id="maze-walls"></g>
+                    <g id="maze-paths"></g>
+                    <g id="hint-paths"></g> <!-- 用于路径提示的线段 -->
+                    <circle id="player" class="player" cx="0" cy="0" />
+                </svg>
+            </div>
+            
+            <div class="controls">
+                <button class="button" id="stay-btn"><i class="fas fa-hand-paper"></i> 停留并掷骰子</button>
+                <button class="button blue" id="move-up"><i class="fas fa-arrow-up"></i> 向上</button>
+                <button class="button blue" id="move-down"><i class="fas fa-arrow-down"></i> 向下</button>
+                <button class="button blue" id="move-left"><i class="fas fa-arrow-left"></i> 向左</button>
+                <button class="button blue" id="move-right"><i class="fas fa-arrow-right"></i> 向右</button>
+                <button class="button green" id="calc-expected"><i class="fas fa-calculator"></i> 计算期望值</button>
+                <button class="button purple" id="show-paths"><i class="fas fa-route"></i> 显示路径</button>
+                <button class="button" id="reset-btn"><i class="fas fa-redo"></i> 重新开始</button>
+            </div>
+        </div>
+        
+        <!-- 信息区域 - 移至迷宫下方 -->
+        <div class="info-section">
+            <div class="left-info">
+                <h2 class="section-title"><i class="fas fa-info-circle"></i> 游戏信息</h2>
+                
+                <div class="stats">
+                    <h3>当前状态</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">当前位置</div>
+                            <div class="stat-value" id="position">(0,0)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">当前得分</div>
+                            <div class="stat-value" id="score">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">已走步数</div>
+                            <div class="stat-value" id="steps">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">路径期望值</div>
+                            <div class="stat-value" id="expected">0.00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="current-cell-info">
+                    <div class="cell-type">
+                        <span id="cell-type-name">起点</span>
+                        <span class="path-icon cell-start" id="cell-type-icon">起</span>
+                    </div>
+                    
+                    <div class="cell-details">
+                        <div class="detail-item">
+                            <div class="detail-label">X坐标</div>
+                            <div class="detail-value" id="cell-x">0</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Y坐标</div>
+                            <div class="detail-value" id="cell-y">0</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">停留次数</div>
+                            <div class="detail-value" id="cell-moves">0</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">平均得分</div>
+                            <div class="detail-value" id="cell-avg">0.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="probability-display">
+                        <h4>概率分布</h4>
+                        <div class="prob-bar">
+                            <div class="prob-fill blue-path" id="prob-bar-1" style="width: 80%;">80% 得1分</div>
+                        </div>
+                        <div class="prob-bar">
+                            <div class="prob-fill gray-path" id="prob-bar-2" style="width: 20%; background: #aaa;">20% 得0分</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="path-info">
+                    <div class="path-type blue-path">稳扎稳打: 80%得1分</div>
+                    <div class="path-type green-path">略有风险: 60%得2分</div>
+                    <div class="path-type red-path">高风险高回报: 30%得5分</div>
+                    <div class="path-type yellow-path">保底型: 100%得1分</div>
+                    <div class="path-type purple-path">波动型: 50%得3分</div>
+                </div>
+            </div>
+            
+            <div class="right-info">
+                <div class="log">
+                    <div class="log-header">
+                        <h3>游戏日志</h3>
+                        <button class="button blue small" id="clear-log">清空日志</button>
+                    </div>
+                    <div id="log-content">
+                        <div class="log-entry">
+                            <span class="log-time">[开始]</span>
+                            <span>游戏开始！从起点(0,0)出发。迷宫中有3-5条路径可供选择。</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏规则说明 -->
+                <div class="game-rules">
+                    <h3 class="rules-title">游戏规则</h3>
+                    <div class="rules-content">
+                        <div class="rules-section">
+                            <h4 class="rules-section-title">基本目标</h4>
+                            <p>从绿色起点(0,0)移动到红色终点(19,19)，在途中通过停留并掷骰子获得尽可能高的分数。迷宫中有3-5条不同路径可供选择。</p>
+                        </div>
+                        
+                        <div class="rules-section">
+                            <h4 class="rules-section-title">移动控制</h4>
+                            <ul class="rules-list">
+                                <li>使用方向按钮或键盘方向键(↑↓←→)移动</li>
+                                <li>点击"停留并掷骰子"按钮或按空格键在当前位置掷骰子</li>
+                                <li>点击单元格可以直接移动到相邻的路径单元格</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="rules-section">
+                            <h4 class="rules-section-title">路径颜色含义</h4>
+                            <ul class="rules-list">
+                                <li><span class="path-type blue-path">蓝色路径</span>：稳扎稳打型 - 80%概率获得1分，20%概率获得0分（期望值0.8）</li>
+                                <li><span class="path-type green-path">绿色路径</span>：略有风险型 - 60%概率获得2分，40%概率获得0分（期望值1.2）</li>
+                                <li><span class="path-type red-path">红色路径</span>：高风险高回报型 - 30%概率获得5分，70%概率获得0分（期望值1.5）</li>
+                                <li><span class="path-type yellow-path">黄色路径</span>：保底型 - 100%概率获得1分（期望值1.0）</li>
+                                <li><span class="path-type purple-path">紫色路径</span>：波动型 - 50%概率获得3分，50%概率获得0分（期望值1.5）</li>
+                                <li><span class="path-type blue-path">特殊蓝色</span>：惊喜型 - 10%概率0分，80%概率1分，10%概率5分（期望值0.6）</li>
+                                <li><span class="path-type green-path">特殊绿色</span>：阶梯型 - 40%概率1分，30%概率2分，20%概率3分，10%概率5分（期望值2.0）</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="rules-section">
+                            <h4 class="rules-section-title">游戏技巧</h4>
+                            <ul class="rules-list">
+                                <li>期望值表示长期平均得分，高期望值路径长期收益更高</li>
+                                <li>方差表示得分波动性，高方差路径结果更不稳定</li>
+                                <li>可以在同一单元格多次停留掷骰子积累分数</li>
+                                <li>迷宫有多个路径到达终点，尝试找到最优路线</li>
+                                <li>使用路径提示功能可以查看从终点到起点的所有可行路线</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 骰子模型 -->
+        <div class="overlay" id="dice-overlay"></div>
+        <div id="dice-container">
+            <div class="dice" id="dice">
+                <div class="dice-face dice-front">
+                    <div class="dice-dot" style="top: 40px; left: 40px;"></div>
+                </div>
+                <div class="dice-face dice-back">
+                    <div class="dice-dot" style="top: 20px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 20px; left: 60px;"></div>
+                    <div class="dice-dot" style="top: 40px; left: 40px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 60px;"></div>
+                </div>
+                <div class="dice-face dice-right">
+                    <div class="dice-dot" style="top: 20px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 20px; left: 60px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 60px;"></div>
+                </div>
+                <div class="dice-face dice-left">
+                    <div class="dice-dot" style="top: 20px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 20px; left: 60px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 20px;"></div>
+                </div>
+                <div class="dice-face dice-top">
+                    <div class="dice-dot" style="top: 20px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 60px;"></div>
+                </div>
+                <div class="dice-face dice-bottom">
+                    <!-- 修正6点面，现在有6个点 -->
+                    <div class="dice-dot" style="top: 20px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 20px; left: 60px;"></div>
+                    <div class="dice-dot" style="top: 40px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 40px; left: 60px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 20px;"></div>
+                    <div class="dice-dot" style="top: 60px; left: 60px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>迷宫概率挑战 - 20x20迷宫 | 复杂路径 | 概率决策游戏 | 理解期望值与风险</p>
+            <p>© 2023 数学探索游戏 | 设计理念：在游戏中学习概率概念</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取SVG元素
+            const mazeSvg = document.getElementById('maze-svg');
+            const mazeWalls = document.getElementById('maze-walls');
+            const mazePaths = document.getElementById('maze-paths');
+            const hintPaths = document.getElementById('hint-paths'); // 路径提示组
+            const player = document.getElementById('player');
+            const logContent = document.getElementById('log-content');
+            const pathButtonsContainer = document.getElementById('path-buttons-container');
+            
+            // 骰子元素
+            const dice = document.getElementById('dice');
+            const diceContainer = document.getElementById('dice-container');
+            const diceOverlay = document.getElementById('dice-overlay');
+            
+            // 迷宫配置
+            const GRID_SIZE = 20;          // 20x20迷宫
+            const CELL_SIZE = 25;          // 单元格大小（像素）
+            const WALL_THICKNESS = 3;      // 墙壁厚度
+            const START_X = 0;
+            const START_Y = 0;
+            const END_X = GRID_SIZE - 1;
+            const END_Y = GRID_SIZE - 1;
+            const MIN_PATHS = 3;           // 最小路径数量
+            const MAX_PATHS = 5;           // 最大路径数量
+            
+            // 路径颜色数组
+            const PATH_COLORS = [
+                "#39FF14", // 绿色 - 路径1
+                "#4DABF7", // 蓝色 - 路径2
+                "#FF6347", // 红色 - 路径3
+                "#FFD700", // 黄色 - 路径4
+                "#9D4EDD"  // 紫色 - 路径5
+            ];
+            
+            // 设置SVG尺寸
+            const svgSize = GRID_SIZE * CELL_SIZE + WALL_THICKNESS;
+            mazeSvg.setAttribute('width', svgSize);
+            mazeSvg.setAttribute('height', svgSize);
+            
+            // 路径类型配置
+            const PATH_TYPES = [
+                { name: "稳扎稳打", class: "blue-path", prob: [80, 20], scores: [1, 0], expectation: 0.8 },
+                { name: "略有风险", class: "green-path", prob: [60, 40], scores: [2, 0], expectation: 1.2 },
+                { name: "高风险高回报", class: "red-path", prob: [30, 70], scores: [5, 0], expectation: 1.5 },
+                { name: "保底型", class: "yellow-path", prob: [100, 0], scores: [1, 0], expectation: 1.0 },
+                { name: "波动型", class: "purple-path", prob: [50, 50], scores: [3, 0], expectation: 1.5 },
+                { name: "惊喜型", class: "blue-path", prob: [10, 80, 10], scores: [0, 1, 5], expectation: 0.6 },
+                { name: "阶梯型", class: "green-path", prob: [40, 30, 20, 10], scores: [1, 2, 3, 5], expectation: 2.0 }
+            ];
+            
+            // 起点特殊概率配置
+            const START_CELL_PROB = {
+                name: "起点",
+                class: "node-start",
+                prob: [50, 30, 20],
+                scores: [1, 2, 0],
+                expectation: 1.1
+            };
+            
+            // 游戏状态
+            const gameState = {
+                playerX: START_X,
+                playerY: START_Y,
+                score: 0,
+                steps: 0,
+                mazeData: [],
+                currentCellType: null,
+                pathsVisible: true,
+                visitedCells: new Set(),  // 跟踪已访问的单元格
+                hintActive: false,        // 路径提示是否激活
+                allPaths: [],             // 所有从终点到起点的路径
+                activePaths: []           // 当前激活显示的路径索引
+            };
+            
+            // 创建路径按钮
+            function createPathButtons() {
+                // 清空现有按钮
+                pathButtonsContainer.innerHTML = '';
+                
+                // 为每条路径创建按钮
+                gameState.allPaths.forEach((path, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'path-button';
+                    button.style.backgroundColor = PATH_COLORS[index];
+                    button.style.color = index === 0 || index === 3 ? '#000' : '#fff'; // 绿色和黄色按钮用黑色文字
+                    button.innerHTML = `<i class="fas fa-route"></i> 路径 ${index + 1}`;
+                    button.dataset.pathIndex = index;
+                    
+                    // 添加点击事件
+                    button.addEventListener('click', () => togglePath(index));
+                    
+                    pathButtonsContainer.appendChild(button);
+                });
+            }
+            
+            // 切换路径显示状态
+            function togglePath(index) {
+                const button = pathButtonsContainer.querySelector(`[data-path-index="${index}"]`);
+                
+                if (gameState.activePaths.includes(index)) {
+                    // 隐藏路径
+                    gameState.activePaths = gameState.activePaths.filter(i => i !== index);
+                    button.classList.remove('active');
+                    addLogEntry(`隐藏路径 ${index + 1}`, "info");
+                } else {
+                    // 显示路径
+                    gameState.activePaths.push(index);
+                    button.classList.add('active');
+                    addLogEntry(`显示路径 ${index + 1}`, "info");
+                }
+                
+                // 确保至少有一个路径激活状态
+                if (gameState.activePaths.length > 0) {
+                    gameState.hintActive = true;
+                } else {
+                    gameState.hintActive = false;
+                }
+                
+                drawMaze();
+            }
+            
+            // 显示所有路径
+            function showAllPaths() {
+                if (gameState.activePaths.length === gameState.allPaths.length) {
+                    // 隐藏所有路径
+                    gameState.activePaths = [];
+                    gameState.hintActive = false;
+                    document.querySelectorAll('.path-button').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    addLogEntry("隐藏所有路径提示", "info");
+                } else {
+                    // 显示所有路径
+                    gameState.activePaths = Array.from({length: gameState.allPaths.length}, (_, i) => i);
+                    gameState.hintActive = true;
+                    document.querySelectorAll('.path-button').forEach(btn => {
+                        btn.classList.add('active');
+                    });
+                    addLogEntry(`显示所有${gameState.allPaths.length}条路径`, "info");
+                }
+                
+                drawMaze();
+            }
+            
+            // 骰子旋转动画函数
+            function rollDice() {
+                return new Promise((resolve) => {
+                    // 显示骰子和遮罩
+                    diceContainer.style.display = 'block';
+                    diceOverlay.style.display = 'block';
+                    
+                    // 随机旋转骰子
+                    const rotations = [];
+                    for (let i = 0; i < 20; i++) {
+                        rotations.push({
+                            x: Math.floor(Math.random() * 360),
+                            y: Math.floor(Math.random() * 360),
+                            delay: i * 100
+                        });
+                    }
+                    
+                    // 执行旋转动画
+                    rotations.forEach((rot, index) => {
+                        setTimeout(() => {
+                            dice.style.transform = `rotateX(${rot.x}deg) rotateY(${rot.y}deg)`;
+                            
+                            // 最后一次旋转后，生成结果
+                            if (index === rotations.length - 1) {
+                                setTimeout(() => {
+                                    const result = Math.floor(Math.random() * 6) + 1;
+                                    // 根据结果设置最终骰子面
+                                    setDiceResult(result);
+                                    
+                                    // 隐藏骰子和遮罩
+                                    setTimeout(() => {
+                                        diceContainer.style.display = 'none';
+                                        diceOverlay.style.display = 'none';
+                                        resolve(result);
+                                    }, 1000);
+                                }, 500);
+                            }
+                        }, rot.delay);
+                    });
+                });
+            }
+            
+            // 设置骰子显示结果
+            function setDiceResult(result) {
+                let xRot, yRot;
+                switch(result) {
+                    case 1:
+                        xRot = 0; yRot = 0;
+                        break;
+                    case 2:
+                        xRot = 0; yRot = 180;
+                        break;
+                    case 3:
+                        xRot = 0; yRot = 90;
+                        break;
+                    case 4:
+                        xRot = 0; yRot = -90;
+                        break;
+                    case 5:
+                        xRot = 90; yRot = 0;
+                        break;
+                    case 6:
+                        xRot = -90; yRot = 0;
+                        break;
+                }
+                dice.style.transform = `rotateX(${xRot}deg) rotateY(${yRot}deg)`;
+            }
+            
+            // 生成有3-5条路径的迷宫
+            function generateMultiPathMaze() {
+                // 初始化迷宫数据
+                let maze;
+                let pathCount;
+                
+                // 重复生成直到获得足够的路径
+                do {
+                    maze = [];
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        const row = [];
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            row.push({
+                                visited: false,
+                                walls: { top: true, right: true, bottom: true, left: true },
+                                isPath: false,
+                                type: null,
+                                prob: [],
+                                scores: [],
+                                expectation: 0,
+                                moves: 0,
+                                totalScore: 0
+                            });
+                        }
+                        maze.push(row);
+                    }
+                    
+                    // 使用递归回溯算法生成初始迷宫
+                    function recursiveBacktracker(x, y) {
+                        maze[y][x].visited = true;
+                        maze[y][x].isPath = true;
+                        
+                        // 随机排序方向
+                        const directions = [
+                            { dx: 0, dy: -1, wall: 'top', opposite: 'bottom' },  // 上
+                            { dx: 1, dy: 0, wall: 'right', opposite: 'left' },   // 右
+                            { dx: 0, dy: 1, wall: 'bottom', opposite: 'top' },   // 下
+                            { dx: -1, dy: 0, wall: 'left', opposite: 'right' }   // 左
+                        ];
+                        
+                        // 随机打乱方向
+                        directions.sort(() => Math.random() - 0.5);
+                        
+                        for (const dir of directions) {
+                            const nx = x + dir.dx;
+                            const ny = y + dir.dy;
+                            
+                            // 检查是否在边界内且未访问
+                            if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE && !maze[ny][nx].visited) {
+                                // 移除当前单元格的墙
+                                maze[y][x].walls[dir.wall] = false;
+                                // 移除相邻单元格的墙
+                                maze[ny][nx].walls[dir.opposite] = false;
+                                // 递归访问相邻单元格
+                                recursiveBacktracker(nx, ny);
+                            }
+                        }
+                    }
+                    
+                    // 从起点开始生成
+                    recursiveBacktracker(START_X, START_Y);
+                    
+                    // 计算当前路径数量（从终点到起点）
+                    const allPaths = findAllPaths(END_X, END_Y, START_X, START_Y, maze);
+                    pathCount = allPaths.length;
+                    
+                    // 如果路径不足，移除一些墙来增加路径
+                    if (pathCount < MIN_PATHS) {
+                        const wallsToRemove = MIN_PATHS - pathCount;
+                        for (let i = 0; i < wallsToRemove * 5; i++) {  // 尝试移除更多墙以确保生成足够路径
+                            // 随机选择一个单元格
+                            const x = Math.floor(Math.random() * GRID_SIZE);
+                            const y = Math.floor(Math.random() * GRID_SIZE);
+                            
+                            // 确保是路径单元格
+                            if (!maze[y][x].isPath) continue;
+                            
+                            // 随机选择一个方向的墙移除
+                            const directions = ['top', 'right', 'bottom', 'left'];
+                            const dir = directions[Math.floor(Math.random() * directions.length)];
+                            const oppositeDirs = { top: 'bottom', right: 'left', bottom: 'top', left: 'right' };
+                            
+                            // 计算相邻单元格坐标
+                            let nx = x, ny = y;
+                            switch(dir) {
+                                case 'top': ny--; break;
+                                case 'right': nx++; break;
+                                case 'bottom': ny++; break;
+                                case 'left': nx--; break;
+                            }
+                            
+                            // 检查相邻单元格是否有效
+                            if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE && maze[ny][nx].isPath) {
+                                // 移除墙
+                                maze[y][x].walls[dir] = false;
+                                maze[ny][nx].walls[oppositeDirs[dir]] = false;
+                            }
+                        }
+                    }
+                    
+                    // 重新计算路径数量
+                    const finalPaths = findAllPaths(END_X, END_Y, START_X, START_Y, maze);
+                    pathCount = finalPaths.length;
+                    
+                } while (pathCount < MIN_PATHS || pathCount > MAX_PATHS);
+                
+                // 为每个路径单元格随机分配路径类型
+                for (let y = 0; y < GRID_SIZE; y++) {
+                    for (let x = 0; x < GRID_SIZE; x++) {
+                        if (maze[y][x].isPath) {
+                            // 为不同区域设置不同的路径类型概率，增加变化性
+                            let typeIndex;
+                            if (y < GRID_SIZE / 3) {
+                                // 上部区域更可能是稳扎稳打或保底型
+                                typeIndex = Math.random() > 0.7 ? 0 : Math.random() > 0.5 ? 3 : Math.floor(Math.random() * PATH_TYPES.length);
+                            } else if (y < 2 * GRID_SIZE / 3) {
+                                // 中部区域更可能是略有风险或波动型
+                                typeIndex = Math.random() > 0.7 ? 1 : Math.random() > 0.5 ? 4 : Math.floor(Math.random() * PATH_TYPES.length);
+                            } else {
+                                // 下部区域更可能是高风险高回报或特殊类型
+                                typeIndex = Math.random() > 0.7 ? 2 : Math.random() > 0.5 ? 5 : Math.floor(Math.random() * PATH_TYPES.length);
+                            }
+                            
+                            const pathType = PATH_TYPES[typeIndex];
+                            maze[y][x].type = pathType.name;
+                            maze[y][x].class = pathType.class;
+                            maze[y][x].prob = [...pathType.prob];
+                            maze[y][x].scores = [...pathType.scores];
+                            maze[y][x].expectation = pathType.expectation;
+                        }
+                    }
+                }
+                
+                // 特别设置起点和终点
+                maze[START_Y][START_X].type = START_CELL_PROB.name;
+                maze[START_Y][START_X].class = START_CELL_PROB.class;
+                maze[START_Y][START_X].prob = [...START_CELL_PROB.prob];
+                maze[START_Y][START_X].scores = [...START_CELL_PROB.scores];
+                maze[START_Y][START_X].expectation = START_CELL_PROB.expectation;
+                
+                maze[END_Y][END_X].type = "终点";
+                maze[END_Y][END_X].class = "node-end";
+                maze[END_Y][END_X].expectation = 0;
+                
+                // 计算并存储所有从终点到起点的路径
+                gameState.allPaths = findAllPaths(END_X, END_Y, START_X, START_Y, maze);
+                
+                return maze;
+            }
+            
+            // 寻找从起点到终点的所有路径（用于确保有足够路径）
+            function findAllPaths(startX, startY, endX, endY, maze) {
+                const paths = [];
+                const visited = new Set();
+                
+                function dfs(x, y, currentPath) {
+                    // 如果到达终点，添加路径
+                    if (x === endX && y === endY) {
+                        paths.push([...currentPath, {x, y}]);
+                        return;
+                    }
+                    
+                    // 标记当前位置为已访问
+                    const key = `${x},${y}`;
+                    if (visited.has(key)) return;
+                    visited.add(key);
+                    
+                    // 添加当前位置到路径
+                    currentPath.push({x, y});
+                    
+                    // 探索四个方向
+                    const directions = [
+                        { dx: 0, dy: -1, wall: 'top' },  // 上
+                        { dx: 1, dy: 0, wall: 'right' },   // 右
+                        { dx: 0, dy: 1, wall: 'bottom' },   // 下
+                        { dx: -1, dy: 0, wall: 'left' }   // 左
+                    ];
+                    
+                    for (const dir of directions) {
+                        // 检查是否有墙阻挡
+                        if (!maze[y][x].walls[dir.wall]) {
+                            const nx = x + dir.dx;
+                            const ny = y + dir.dy;
+                            
+                            // 检查是否在边界内且是路径
+                            if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE && maze[ny][nx].isPath) {
+                                dfs(nx, ny, currentPath);
+                            }
+                        }
+                    }
+                    
+                    // 回溯
+                    currentPath.pop();
+                    visited.delete(key);
+                }
+                
+                dfs(startX, startY, []);
+                return paths;
+            }
+            
+            // 绘制迷宫墙壁和路径
+            function drawMaze() {
+                // 清空现有内容
+                mazeWalls.innerHTML = '';
+                mazePaths.innerHTML = '';
+                hintPaths.innerHTML = '';  // 清空路径提示
+                
+                // 绘制墙壁
+                for (let y = 0; y < GRID_SIZE; y++) {
+                    for (let x = 0; x < GRID_SIZE; x++) {
+                        const cell = gameState.mazeData[y][x];
+                        const xPos = x * CELL_SIZE;
+                        const yPos = y * CELL_SIZE;
+                        
+                        // 上墙
+                        if (cell.walls.top) {
+                            const wall = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            wall.setAttribute('x1', xPos);
+                            wall.setAttribute('y1', yPos);
+                            wall.setAttribute('x2', xPos + CELL_SIZE);
+                            wall.setAttribute('y2', yPos);
+                            wall.setAttribute('class', 'maze-wall');
+                            mazeWalls.appendChild(wall);
+                        }
+                        
+                        // 右墙
+                        if (cell.walls.right) {
+                            const wall = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            wall.setAttribute('x1', xPos + CELL_SIZE);
+                            wall.setAttribute('y1', yPos);
+                            wall.setAttribute('x2', xPos + CELL_SIZE);
+                            wall.setAttribute('y2', yPos + CELL_SIZE);
+                            wall.setAttribute('class', 'maze-wall');
+                            mazeWalls.appendChild(wall);
+                        }
+                        
+                        // 下墙
+                        if (cell.walls.bottom) {
+                            const wall = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            wall.setAttribute('x1', xPos);
+                            wall.setAttribute('y1', yPos + CELL_SIZE);
+                            wall.setAttribute('x2', xPos + CELL_SIZE);
+                            wall.setAttribute('y2', yPos + CELL_SIZE);
+                            wall.setAttribute('class', 'maze-wall');
+                            mazeWalls.appendChild(wall);
+                        }
+                        
+                        // 左墙
+                        if (cell.walls.left) {
+                            const wall = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            wall.setAttribute('x1', xPos);
+                            wall.setAttribute('y1', yPos);
+                            wall.setAttribute('x2', xPos);
+                            wall.setAttribute('y2', yPos + CELL_SIZE);
+                            wall.setAttribute('class', 'maze-wall');
+                            mazeWalls.appendChild(wall);
+                        }
+                        
+                        // 绘制路径节点（只在路径可见时）
+                        if (gameState.pathsVisible && cell.isPath) {
+                            const node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                            const nodeSize = CELL_SIZE * 0.6;
+                            node.setAttribute('cx', xPos + CELL_SIZE / 2);
+                            node.setAttribute('cy', yPos + CELL_SIZE / 2);
+                            node.setAttribute('r', nodeSize / 2);
+                            node.setAttribute('class', `path-node ${cell.class}`);
+                            node.setAttribute('data-x', x);
+                            node.setAttribute('data-y', y);
+                            
+                            // 为已访问的单元格添加特殊标记
+                            if (gameState.visitedCells.has(`${x},${y}`)) {
+                                const visitedMarker = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                                visitedMarker.setAttribute('cx', xPos + CELL_SIZE / 2);
+                                visitedMarker.setAttribute('cy', yPos + CELL_SIZE / 2);
+                                visitedMarker.setAttribute('r', nodeSize / 4);
+                                visitedMarker.setAttribute('fill', 'rgba(255, 255, 255, 0.5)');
+                                node.appendChild(visitedMarker);
+                            }
+                            
+                            // 添加点击事件
+                            node.addEventListener('click', () => {
+                                movePlayerTo(x, y);
+                            });
+                            
+                            mazePaths.appendChild(node);
+                        }
+                    }
+                }
+                
+                // 绘制激活的路径提示线段和点（从终点到起点）
+                if (gameState.hintActive && gameState.allPaths.length > 0) {
+                    // 为每条激活的路径绘制线段
+                    gameState.activePaths.forEach(pathIndex => {
+                        const path = gameState.allPaths[pathIndex];
+                        
+                        // 绘制线段连接路径点
+                        for (let i = 0; i < path.length - 1; i++) {
+                            const current = path[i];
+                            const next = path[i + 1];
+                            
+                            const x1 = current.x * CELL_SIZE + CELL_SIZE / 2;
+                            const y1 = current.y * CELL_SIZE + CELL_SIZE / 2;
+                            const x2 = next.x * CELL_SIZE + CELL_SIZE / 2;
+                            const y2 = next.y * CELL_SIZE + CELL_SIZE / 2;
+                            
+                            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                            line.setAttribute('x1', x1);
+                            line.setAttribute('y1', y1);
+                            line.setAttribute('x2', x2);
+                            line.setAttribute('y2', y2);
+                            line.setAttribute('class', `hint-path-line-${pathIndex}`);
+                            hintPaths.appendChild(line);
+                        }
+                        
+                        // 绘制路径点
+                        path.forEach(point => {
+                            const x = point.x * CELL_SIZE + CELL_SIZE / 2;
+                            const y = point.y * CELL_SIZE + CELL_SIZE / 2;
+                            
+                            const node = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                            node.setAttribute('cx', x);
+                            node.setAttribute('cy', y);
+                            node.setAttribute('class', `hint-path-node hint-path-line-${pathIndex}`);
+                            hintPaths.appendChild(node);
+                        });
+                    });
+                }
+                
+                updatePlayerPosition();
+                updateActiveCell();
+            }
+            
+            // 更新玩家位置
+            function updatePlayerPosition() {
+                const xPos = gameState.playerX * CELL_SIZE + CELL_SIZE / 2;
+                const yPos = gameState.playerY * CELL_SIZE + CELL_SIZE / 2;
+                
+                player.setAttribute('cx', xPos);
+                player.setAttribute('cy', yPos);
+                
+                // 记录访问过的单元格
+                gameState.visitedCells.add(`${gameState.playerX},${gameState.playerY}`);
+                
+                // 更新位置显示
+                document.getElementById('position').textContent = `(${gameState.playerX},${gameState.playerY})`;
+                document.getElementById('cell-x').textContent = gameState.playerX;
+                document.getElementById('cell-y').textContent = gameState.playerY;
+            }
+            
+            // 更新活动单元格
+            function updateActiveCell() {
+                // 移除所有活动状态
+                document.querySelectorAll('.path-node').forEach(node => {
+                    node.classList.remove('active');
+                });
+                
+                // 添加当前活动状态
+                const currentNode = document.querySelector(`.path-node[data-x="${gameState.playerX}"][data-y="${gameState.playerY}"]`);
+                if (currentNode) {
+                    currentNode.classList.add('active');
+                }
+                
+                // 更新当前单元格信息
+                const cellData = gameState.mazeData[gameState.playerY][gameState.playerX];
+                gameState.currentCellType = cellData;
+                
+                document.getElementById('cell-type-name').textContent = cellData.type;
+                document.getElementById('cell-type-icon').className = `path-icon ${cellData.class}`;
+                document.getElementById('cell-type-icon').textContent = 
+                    cellData.type === "起点" ? "起" : 
+                    cellData.type === "终点" ? "终" : 
+                    cellData.type.charAt(0);
+                
+                document.getElementById('cell-moves').textContent = cellData.moves;
+                document.getElementById('cell-avg').textContent = cellData.moves > 0 ? 
+                    (cellData.totalScore / cellData.moves).toFixed(2) : "0.00";
+                
+                document.getElementById('expected').textContent = cellData.expectation.toFixed(2);
+                
+                // 更新概率条
+                if (cellData.type !== "终点") {
+                    // 清除现有概率条
+                    const probContainer = document.querySelector('.probability-display');
+                    while (probContainer.children.length > 1) { // 保留标题
+                        probContainer.removeChild(probContainer.lastChild);
+                    }
+                    
+                    // 创建新的概率条
+                    let totalProb = 0;
+                    cellData.prob.forEach((prob, index) => {
+                        if (prob <= 0) return;
+                        
+                        totalProb += prob;
+                        const barContainer = document.createElement('div');
+                        barContainer.className = 'prob-bar';
+                        
+                        const barFill = document.createElement('div');
+                        barFill.className = 'prob-fill';
+                        barFill.classList.add(cellData.class);
+                        barFill.style.width = `${prob}%`;
+                        barFill.textContent = `${prob}% 得${cellData.scores[index]}分`;
+                        
+                        barContainer.appendChild(barFill);
+                        probContainer.appendChild(barContainer);
+                    });
+                } else {
+                    // 终点的概率显示
+                    const probContainer = document.querySelector('.probability-display');
+                    while (probContainer.children.length > 1) { // 保留标题
+                        probContainer.removeChild(probContainer.lastChild);
+                    }
+                    
+                    const barContainer = document.createElement('div');
+                    barContainer.className = 'prob-bar';
+                    
+                    const barFill = document.createElement('div');
+                    barFill.className = 'prob-fill';
+                    barFill.classList.add(cellData.class);
+                    barFill.style.width = "100%";
+                    barFill.textContent = "终点 - 恭喜完成挑战";
+                    
+                    barContainer.appendChild(barFill);
+                    probContainer.appendChild(barContainer);
+                }
+            }
+            
+            // 移动玩家到指定位置 - 检查是否有墙阻挡
+            function movePlayerTo(x, y) {
+                if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) {
+                    return; // 超出边界
+                }
+                
+                // 检查目标是否是路径
+                if (!gameState.mazeData[y][x].isPath) {
+                    addLogEntry(`(${x},${y}) 不是路径，无法移动`, "fail");
+                    return;
+                }
+                
+                // 检查是否相邻
+                const dx = Math.abs(x - gameState.playerX);
+                const dy = Math.abs(y - gameState.playerY);
+                if (dx + dy !== 1) {
+                    addLogEntry(`(${x},${y}) 不相邻，无法直接移动`, "fail");
+                    return;
+                }
+                
+                // 检查是否有墙阻挡
+                const current = gameState.mazeData[gameState.playerY][gameState.playerX];
+                let wallExists = false;
+                
+                if (x > gameState.playerX) {
+                    // 向右移动，检查当前单元格的右墙
+                    wallExists = current.walls.right;
+                } else if (x < gameState.playerX) {
+                    // 向左移动，检查当前单元格的左墙
+                    wallExists = current.walls.left;
+                } else if (y > gameState.playerY) {
+                    // 向下移动，检查当前单元格的下墙
+                    wallExists = current.walls.bottom;
+                } else if (y < gameState.playerY) {
+                    // 向上移动，检查当前单元格的上墙
+                    wallExists = current.walls.top;
+                }
+                
+                if (wallExists) {
+                    addLogEntry(`移动被墙阻挡，无法前往(${x},${y})`, "fail");
+                    return;
+                }
+                
+                // 执行移动
+                gameState.playerX = x;
+                gameState.playerY = y;
+                gameState.steps++;
+                document.getElementById('steps').textContent = gameState.steps;
+                
+                updatePlayerPosition();
+                drawMaze(); // 重绘迷宫以更新访问标记和路径提示
+                updateActiveCell();
+                
+                addLogEntry(`移动到位置 (${x},${y})`);
+                
+                // 检查是否到达终点
+                if (x === END_X && y === END_Y) {
+                    addLogEntry("★ 恭喜到达终点！ ★", "success");
+                }
+            }
+            
+            // 移动玩家方向
+            function movePlayer(dx, dy) {
+                const newX = gameState.playerX + dx;
+                const newY = gameState.playerY + dy;
+                movePlayerTo(newX, newY);
+            }
+            
+            // 停留并掷骰子
+            async function stayAndRoll() {
+                const cellData = gameState.mazeData[gameState.playerY][gameState.playerX];
+                
+                // 只有终点不能掷骰子
+                if (cellData.type === "终点") {
+                    addLogEntry("终点不能掷骰子", "info");
+                    return;
+                }
+                
+                // 掷骰子动画
+                const diceResult = await rollDice();
+                
+                // 更新单元格统计
+                cellData.moves++;
+                
+                // 基于骰子结果和单元格概率计算得分
+                // 我们将骰子结果(1-6)映射到1-100的范围
+                const diceValue = Math.floor((diceResult / 6) * 100) + 1;
+                let points = 0;
+                let cumulativeProb = 0;
+                
+                // 处理多概率情况
+                for (let i = 0; i < cellData.prob.length; i++) {
+                    cumulativeProb += cellData.prob[i];
+                    if (diceValue <= cumulativeProb) {
+                        points = cellData.scores[i];
+                        break;
+                    }
+                }
+                
+                // 更新得分
+                gameState.score += points;
+                cellData.totalScore += points;
+                
+                // 更新UI
+                document.getElementById('score').textContent = gameState.score;
+                document.getElementById('cell-moves').textContent = cellData.moves;
+                document.getElementById('cell-avg').textContent = (cellData.totalScore / cellData.moves).toFixed(2);
+                
+                // 添加日志
+                const outcome = points > 0 ? "success" : "fail";
+                addLogEntry(`在 (${gameState.playerX},${gameState.playerY}) 掷出 ${diceResult}, 获得 ${points} 分`, outcome);
+            }
+            
+            // 计算期望值
+            function calculateExpectedValue() {
+                const cellData = gameState.mazeData[gameState.playerY][gameState.playerX];
+                
+                if (cellData.type === "终点") {
+                    addLogEntry("当前位置没有期望值", "info");
+                    return;
+                }
+                
+                // 计算期望值
+                let expected = 0;
+                let cumulativeProb = 0;
+                
+                for (let i = 0; i < cellData.prob.length; i++) {
+                    const prob = cellData.prob[i] / 100;
+                    expected += prob * cellData.scores[i];
+                    cumulativeProb += prob;
+                }
+                
+                // 计算方差
+                let variance = 0;
+                for (let i = 0; i < cellData.prob.length; i++) {
+                    const prob = cellData.prob[i] / 100;
+                    variance += prob * Math.pow(cellData.scores[i] - expected, 2);
+                }
+                
+                addLogEntry(`当前路径【${cellData.type}】期望值: ${expected.toFixed(2)}, 方差: ${variance.toFixed(2)}`, "info");
+            }
+            
+            // 添加日志条目
+            function addLogEntry(message, type = "info") {
+                const now = new Date();
+                const timeString = `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+                
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'log-time';
+                timeSpan.textContent = timeString;
+                
+                const messageSpan = document.createElement('span');
+                messageSpan.textContent = message;
+                
+                if (type === "success") {
+                    messageSpan.style.color = "#7FFF00";
+                } else if (type === "fail") {
+                    messageSpan.style.color = "#FF6347";
+                } else if (type === "info") {
+                    messageSpan.style.color = "#4DABF7";
+                }
+                
+                entry.appendChild(timeSpan);
+                entry.appendChild(messageSpan);
+                logContent.prepend(entry);
+                
+                // 保持日志长度
+                if (logContent.children.length > 12) {
+                    logContent.removeChild(logContent.lastChild);
+                }
+            }
+            
+            // 显示/隐藏路径
+            function togglePaths() {
+                gameState.pathsVisible = !gameState.pathsVisible;
+                drawMaze();
+                addLogEntry(gameState.pathsVisible ? "显示所有路径" : "隐藏路径", "info");
+            }
+            
+            // 回到起点
+            function centerPlayer() {
+                // 记录回到起点前的位置
+                const prevX = gameState.playerX;
+                const prevY = gameState.playerY;
+                
+                // 移动到起点
+                gameState.playerX = START_X;
+                gameState.playerY = START_Y;
+                gameState.steps++;
+                document.getElementById('steps').textContent = gameState.steps;
+                
+                updatePlayerPosition();
+                drawMaze();
+                updateActiveCell();
+                
+                addLogEntry(`从(${prevX},${prevY})回到起点(${START_X},${START_Y})`);
+            }
+            
+            // 初始化游戏
+            function initGame() {
+                // 生成多路径迷宫
+                gameState.mazeData = generateMultiPathMaze();
+                
+                // 初始化游戏状态
+                gameState.playerX = START_X;
+                gameState.playerY = START_Y;
+                gameState.score = 0;
+                gameState.steps = 0;
+                gameState.pathsVisible = true;
+                gameState.visitedCells = new Set();
+                gameState.visitedCells.add(`${START_X},${START_Y}`);
+                gameState.hintActive = false;
+                gameState.activePaths = [];
+                
+                // 创建路径按钮
+                createPathButtons();
+                
+                // 更新UI
+                document.getElementById('score').textContent = "0";
+                document.getElementById('steps').textContent = "0";
+                document.getElementById('expected').textContent = START_CELL_PROB.expectation.toFixed(2);
+                
+                logContent.innerHTML = `<div class="log-entry"><span class="log-time">[开始]</span> <span>游戏开始！从起点(0,0)出发。迷宫中有${gameState.allPaths.length}条路径可供选择。</span></div>`;
+                
+                // 绘制迷宫
+                drawMaze();
+            }
+            
+            // 事件监听器
+            document.getElementById('stay-btn').addEventListener('click', stayAndRoll);
+            document.getElementById('move-up').addEventListener('click', () => movePlayer(0, -1));
+            document.getElementById('move-down').addEventListener('click', () => movePlayer(0, 1));
+            document.getElementById('move-left').addEventListener('click', () => movePlayer(-1, 0));
+            document.getElementById('move-right').addEventListener('click', () => movePlayer(1, 0));
+            document.getElementById('calc-expected').addEventListener('click', calculateExpectedValue);
+            document.getElementById('show-paths').addEventListener('click', togglePaths);
+            document.getElementById('reset-btn').addEventListener('click', initGame);
+            document.getElementById('center-btn').addEventListener('click', centerPlayer);
+            document.getElementById('hint-btn').addEventListener('click', showAllPaths); // 修改为显示/隐藏所有路径
+            document.getElementById('clear-log').addEventListener('click', () => {
+                logContent.innerHTML = '<div class="log-entry"><span class="log-time">[系统]</span> <span>日志已清空</span></div>';
+            });
+            
+            // 键盘控制
+            document.addEventListener('keydown', function(e) {
+                switch(e.key) {
+                    case 'ArrowUp': movePlayer(0, -1); break;
+                    case 'ArrowDown': movePlayer(0, 1); break;
+                    case 'ArrowLeft': movePlayer(-1, 0); break;
+                    case 'ArrowRight': movePlayer(1, 0); break;
+                    case ' ': stayAndRoll(); break;
+                    case 'Enter': calculateExpectedValue(); break;
+                    case 'c': centerPlayer(); break;
+                    case 'h': showAllPaths(); break; // 按h键显示/隐藏所有路径
+                }
+            });
+            
+            // 初始化游戏
+            initGame();
+        });
+    </script>
+</body>
+</html>

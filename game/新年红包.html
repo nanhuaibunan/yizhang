@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐉 新春年货铺 · 多关卡菜单</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #9f1f1f 0%, #c52b2b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px #fddc9b inset;
+            padding: 28px 24px 36px;
+            border: 6px solid #f6b83d;
+        }
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            color: #ffecb3;
+            text-shadow: 3px 3px 0 #b33a1e, 5px 5px 0 #631d0e;
+            letter-spacing: 2px;
+            margin-top: -10px;
+            margin-bottom: 5px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        h1 span {
+            font-size: 2.5rem;
+            transform: rotate(5deg);
+            display: inline-block;
+        }
+        .subhead {
+            background: #fcedbf;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin: 8px 0 16px;
+            border: 2px solid #d35400;
+            color: #5e2a0c;
+            font-weight: 600;
+            box-shadow: 0 4px 0 #b6491a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+        }
+        .level-menu {
+            background: #ffdcb5;
+            border-radius: 50px;
+            padding: 6px;
+            border: 1px solid #b6491a;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            flex: 2 1 auto;
+            justify-content: center;
+        }
+        .level-btn {
+            background: #fef5e7;
+            border: 2px solid #e67e22;
+            color: #7b3f00;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #b8520f;
+            transition: all 0.05s ease;
+            white-space: nowrap;
+        }
+        .level-btn.active {
+            background: #f43f1e;
+            color: white;
+            border-color: #ffd966;
+            box-shadow: 0 2px 0 #941f0a;
+            transform: scale(1.02);
+        }
+        .level-btn:hover {
+            background: #ffe3b0;
+        }
+        .budget-box {
+            background: #b6491a;
+            color: #ffddaa;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 1px solid #ffb47b;
+            white-space: nowrap;
+        }
+        .items-grid {
+            background: #ffefe0;
+            border-radius: 36px;
+            padding: 18px 14px;
+            border: 3px solid #f39c12;
+            box-shadow: inset 0 2px 8px #b96d2e, 0 6px 0 #a3490c;
+            margin-bottom: 20px;
+        }
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff6e6;
+            border-radius: 80px;
+            padding: 6px 12px 6px 6px;
+            margin-bottom: 10px;
+            border: 2px solid #e67e22;
+            box-shadow: 0 2px 0 #b8520f;
+        }
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 2;
+        }
+        .item-emoji {
+            font-size: 1.8rem;
+            background: #f7d1a0;
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #b6491a;
+            box-shadow: inset 0 -2px 0 #8b3c13;
+        }
+        .item-details {
+            font-weight: 600;
+        }
+        .item-name {
+            font-size: 1.1rem;
+            color: #4a2c0b;
+        }
+        .item-stats {
+            font-size: 0.75rem;
+            color: #c0420c;
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .item-stats span {
+            background: #fad7b3;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffc994;
+            padding: 3px 8px;
+            border-radius: 40px;
+            border: 1px solid #c7600e;
+        }
+        .item-controls button {
+            background: #f43f1e;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #971f0a, 0 2px 6px black;
+            transition: 0.05s linear;
+            border: 1px solid #ffb27f;
+            line-height: 1;
+        }
+        .item-controls button:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #971f0a, 0 2px 6px black;
+        }
+        .item-controls button:disabled {
+            opacity: 0.4;
+            transform: none;
+            box-shadow: 0 3px 0 #971f0a;
+            cursor: not-allowed;
+        }
+        .item-count {
+            font-size: 1.4rem;
+            font-weight: 800;
+            min-width: 28px;
+            text-align: center;
+            color: #4d2600;
+        }
+        .summary-panel {
+            background: #fce9cf;
+            border-radius: 40px;
+            padding: 16px 20px;
+            border: 2px solid #d97c1b;
+            margin: 14px 0 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .total-box {
+            background: #1e7a5c;
+            color: #eaffdd;
+            padding: 10px 18px;
+            border-radius: 40px;
+            min-width: 150px;
+            border: 2px solid #fbe291;
+            box-shadow: 0 4px 0 #0b5342;
+        }
+        .total-box p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .happy-box {
+            background: #b6491a;
+            color: #ffefc0;
+            padding: 10px 22px;
+            border-radius: 40px;
+            border: 2px solid #ffbe6e;
+            box-shadow: 0 4px 0 #73280b;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .result-area {
+            background: #f7d5a8;
+            border-radius: 40px;
+            padding: 16px 18px;
+            border: 2px solid #c4550c;
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 600;
+            color: #2c1504;
+            margin: 16px 0 12px;
+        }
+        .gold {
+            color: #bd5f00;
+            background: #fff2b5;
+            border-radius: 30px;
+            padding: 8px 18px;
+            display: inline-block;
+        }
+        .btn-reset {
+            background: #f0b823;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 30px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #461f03;
+            border-bottom: 5px solid #9e601d;
+            cursor: pointer;
+            box-shadow: 0 3px 10px #8b4100;
+            transition: 0.05s linear;
+            width: fit-content;
+            margin: 0 auto;
+            border: 2px solid #ffdd9e;
+        }
+        .btn-reset:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: #ffd9a3;
+            text-shadow: 1px 1px 0 #a32f0a;
+        }
+        .warning {
+            color: #bb2121;
+            font-weight: 800;
+            background: #ffe0b0;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+        .opt-hint {
+            background: #db7a2a;
+            color: #fff2c2;
+            padding: 8px 14px;
+            border-radius: 36px;
+            font-size: 0.95rem;
+            max-width: 100%;
+        }
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>
+        <span>🧧</span> 菜单选关 · 建模办年货 <span>🎋</span>
+    </h1>
+    <div class="subhead">
+        <div class="level-menu" id="levelMenu">
+            <!-- 动态生成关卡按钮 -->
+        </div>
+        <div class="budget-box" id="budgetDisplay">💰 预算 100 元</div>
+    </div>
+
+    <!-- 商品列表将动态渲染到此 -->
+    <div id="items-container" class="items-grid"></div>
+
+    <!-- 汇总面板 -->
+    <div class="summary-panel">
+        <div class="total-box">
+            <p><span>总花费</span> <span id="total-cost">0</span> 元</p>
+            <p><span>剩余</span> <span id="remaining-budget">100</span> 元</p>
+        </div>
+        <div class="happy-box">
+            😊 快乐值 <span id="total-happy">0</span>
+        </div>
+    </div>
+
+    <!-- 最优解提示 + 胜利信息 -->
+    <div id="result-message" class="result-area">
+        🎯 组合快乐值 <span id="current-happy-display">0</span> | 最高纪录 <span id="max-happy-display">0</span>
+    </div>
+
+    <!-- 建模提示与重置 -->
+    <div class="control-bar">
+        <div class="opt-hint" id="optimal-example">✨ 最优参考: 待计算</div>
+        <button class="btn-reset" id="reset-btn">🧨 重置本关</button>
+    </div>
+    <div class="footer-note">
+        ⭐ 点击上方菜单切换关卡 · 每个关卡独立最优解
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- 定义多关卡数据 (每个关卡: 名称, 预算, 物品数组) -----
+        const levels = [
+            {
+                name: '🏮 经典',
+                budget: 100,
+                items: [
+                    { name: '红包', price: 5, happy: 12, limit: 10, emoji: '🧧' },
+                    { name: '灯笼', price: 30, happy: 55, limit: 3, emoji: '🏮' },
+                    { name: '鞭炮', price: 20, happy: 38, limit: 4, emoji: '🎆' },
+                    { name: '福字', price: 10, happy: 18, limit: 8, emoji: '🎴' },
+                    { name: '春联', price: 15, happy: 25, limit: 5, emoji: '🖋️' }
+                ]
+            },
+            {
+                name: '💰 豪华',
+                budget: 200,
+                items: [
+                    { name: '大红包', price: 20, happy: 40, limit: 8, emoji: '🧧🧧' },
+                    { name: '宫灯', price: 50, happy: 100, limit: 2, emoji: '🏮✨' },
+                    { name: '烟花', price: 45, happy: 80, limit: 3, emoji: '🎇' },
+                    { name: '金福', price: 25, happy: 45, limit: 5, emoji: '🎴🌟' },
+                    { name: '烫金春联', price: 30, happy: 55, limit: 4, emoji: '🖌️' }
+                ]
+            },
+            {
+                name: '🧧 学生',
+                budget: 50,
+                items: [
+                    { name: '小红包', price: 2, happy: 6, limit: 12, emoji: '🧧' },
+                    { name: '小灯笼', price: 15, happy: 28, limit: 2, emoji: '🏮' },
+                    { name: '摔炮', price: 5, happy: 12, limit: 5, emoji: '🎆' },
+                    { name: '剪纸福', price: 8, happy: 14, limit: 6, emoji: '🎴' },
+                    { name: '小春联', price: 10, happy: 18, limit: 3, emoji: '🖋️' }
+                ]
+            },
+            {
+                name: '🥟 南方',
+                budget: 120,
+                items: [
+                    { name: '年糕', price: 18, happy: 30, limit: 4, emoji: '🍥' },
+                    { name: '汤圆', price: 12, happy: 22, limit: 6, emoji: '🍡' },
+                    { name: '腊肠', price: 35, happy: 60, limit: 2, emoji: '🌭' },
+                    { name: '花卉', price: 25, happy: 45, limit: 3, emoji: '🌸' },
+                    { name: '柑橘', price: 8, happy: 16, limit: 8, emoji: '🍊' }
+                ]
+            }
+        ];
+
+        // 当前状态
+        let currentLevelIndex = 0;
+        let currentBudget = levels[0].budget;
+        let currentItems = levels[0].items.slice();          // 物品数组
+        let quantities = new Array(currentItems.length).fill(0);   // 对应数量
+        let globalMaxHappy = 0;
+        let exampleOptimal = [];           // 最优数量组合
+
+        // ----- 工具函数：计算当前关卡的最优解 (枚举) -----
+        function computeOptimal(items, budget) {
+            const n = items.length;
+            const limits = items.map(item => item.limit);
+            const prices = items.map(item => item.price);
+            const happys = items.map(item => item.happy);
+
+            let bestHappy = 0;
+            let bestComb = new Array(n).fill(0);
+
+            function dfs(idx, currentQ, currentCost, currentHappy) {
+                if (idx === n) {
+                    if (currentCost <= budget && currentHappy > bestHappy) {
+                        bestHappy = currentHappy;
+                        bestComb = [...currentQ];
+                    }
+                    return;
+                }
+                for (let k = 0; k <= limits[idx]; k++) {
+                    currentQ[idx] = k;
+                    const newCost = currentCost + k * prices[idx];
+                    if (newCost > budget) continue;
+                    const newHappy = currentHappy + k * happys[idx];
+                    dfs(idx + 1, currentQ, newCost, newHappy);
+                }
+            }
+            dfs(0, new Array(n).fill(0), 0, 0);
+            return { maxHappy: bestHappy, bestCombination: bestComb };
+        }
+
+        // ----- 更新所有UI (依赖 currentBudget, currentItems, quantities) -----
+        function updateAll() {
+            let totalCost = 0;
+            let totalHappy = 0;
+            for (let i = 0; i < currentItems.length; i++) {
+                totalCost += quantities[i] * currentItems[i].price;
+                totalHappy += quantities[i] * currentItems[i].happy;
+            }
+            const remaining = currentBudget - totalCost;
+            const withinBudget = (totalCost <= currentBudget);
+
+            document.getElementById('budgetDisplay').innerHTML = `💰 预算 ${currentBudget} 元`;
+            document.getElementById('total-cost').textContent = totalCost;
+            document.getElementById('remaining-budget').innerHTML = remaining < 0 ? `<span class="warning">超支 ${-remaining}</span>` : remaining;
+            document.getElementById('total-happy').textContent = totalHappy;
+            document.getElementById('current-happy-display').textContent = totalHappy;
+
+            // 更新每个物品的按钮状态和数量显示
+            for (let i = 0; i < currentItems.length; i++) {
+                const countSpan = document.getElementById(`count-${i}`);
+                if (countSpan) countSpan.textContent = quantities[i];
+
+                const row = document.querySelectorAll('.item-row')[i];
+                if (row) {
+                    const buttons = row.querySelectorAll('button');
+                    if (buttons.length >= 2) {
+                        buttons[0].disabled = (quantities[i] <= 0);
+                        buttons[1].disabled = (quantities[i] >= currentItems[i].limit);
+                    }
+                }
+            }
+
+            const maxHappy = globalMaxHappy;
+            let message = '';
+            if (!withinBudget) {
+                message = '❌ 超支啦！减少一些年货吧～';
+            } else {
+                if (totalHappy >= maxHappy && maxHappy > 0) {
+                    message = '🏆 完美最优解！ 恭喜成为建模大师！ 🧧✨';
+                } else if (totalHappy >= maxHappy * 0.9) {
+                    message = '🎉 非常接近最优解！继续微调~';
+                } else if (totalHappy >= maxHappy * 0.7) {
+                    message = '🎈 还不错，但还有提升空间！';
+                } else {
+                    message = '🌟 再试试其他组合吧！';
+                }
+            }
+            document.getElementById('result-message').innerHTML = `🎯 快乐值 ${totalHappy}  |  最高纪录 ${maxHappy}<br>${message}`;
+            document.getElementById('max-happy-display').textContent = maxHappy;
+
+            if (exampleOptimal.length === currentItems.length) {
+                const names = currentItems.map(i => i.name);
+                let exampleStr = '';
+                for (let idx = 0; idx < currentItems.length; idx++) {
+                    if (exampleOptimal[idx] > 0) {
+                        exampleStr += `${names[idx]}${exampleOptimal[idx]} `;
+                    }
+                }
+                if (exampleStr === '') exampleStr = '(全都不买)';
+                document.getElementById('optimal-example').innerHTML = `✨ 建模最优解: ${exampleStr} (快乐值${maxHappy})`;
+            }
+        }
+
+        // ----- 渲染物品列表 (基于 currentItems 和 quantities) -----
+        function renderItems() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+
+            currentItems.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'item-info';
+                infoDiv.innerHTML = `
+                    <div class="item-emoji">${item.emoji}</div>
+                    <div class="item-details">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-stats">
+                            <span>💰 ${item.price}元</span>
+                            <span>😊 +${item.happy}</span>
+                            <span>🔢 限${item.limit}</span>
+                        </div>
+                    </div>
+                `;
+
+                const controlsDiv = document.createElement('div');
+                controlsDiv.className = 'item-controls';
+                const countSpan = document.createElement('span');
+                countSpan.className = 'item-count';
+                countSpan.id = `count-${index}`;
+                countSpan.textContent = quantities[index];
+
+                const btnMinus = document.createElement('button');
+                btnMinus.textContent = '−';
+                btnMinus.disabled = (quantities[index] <= 0);
+                btnMinus.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (quantities[index] > 0) {
+                        quantities[index]--;
+                        updateAll();
+                    }
+                });
+
+                const btnPlus = document.createElement('button');
+                btnPlus.textContent = '+';
+                btnPlus.disabled = (quantities[index] >= item.limit);
+                btnPlus.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (quantities[index] < item.limit) {
+                        quantities[index]++;
+                        updateAll();
+                    }
+                });
+
+                controlsDiv.appendChild(btnMinus);
+                controlsDiv.appendChild(countSpan);
+                controlsDiv.appendChild(btnPlus);
+
+                row.appendChild(infoDiv);
+                row.appendChild(controlsDiv);
+                container.appendChild(row);
+            });
+        }
+
+        // ----- 加载指定关卡 -----
+        function loadLevel(index) {
+            currentLevelIndex = index;
+            const level = levels[index];
+            currentBudget = level.budget;
+            currentItems = level.items.map(item => ({ ...item }));
+            quantities = new Array(currentItems.length).fill(0);
+
+            const optimal = computeOptimal(currentItems, currentBudget);
+            globalMaxHappy = optimal.maxHappy;
+            exampleOptimal = optimal.bestCombination;
+
+            renderItems();
+            updateAll();
+
+            // 更新菜单按钮 active 状态
+            const menuBtns = document.querySelectorAll('.level-btn');
+            menuBtns.forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // ----- 初始化关卡菜单 (按钮组) -----
+        function initLevelMenu() {
+            const menu = document.getElementById('levelMenu');
+            menu.innerHTML = '';
+            levels.forEach((level, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'level-btn' + (idx === currentLevelIndex ? ' active' : '');
+                btn.textContent = level.name;
+                btn.dataset.index = idx;
+                btn.addEventListener('click', () => {
+                    const newIdx = parseInt(btn.dataset.index, 10);
+                    if (newIdx !== currentLevelIndex) {
+                        loadLevel(newIdx);
+                    }
+                });
+                menu.appendChild(btn);
+            });
+        }
+
+        // ----- 重置当前关卡数量为0 -----
+        function resetCurrentLevel() {
+            quantities.fill(0);
+            updateAll();
+        }
+
+        // ----- 启动一切 -----
+        window.addEventListener('DOMContentLoaded', () => {
+            // 设置初始关卡数据
+            currentLevelIndex = 0;
+            const firstLevel = levels[0];
+            currentBudget = firstLevel.budget;
+            currentItems = firstLevel.items.slice();
+            quantities = new Array(currentItems.length).fill(0);
+            const optimal = computeOptimal(currentItems, currentBudget);
+            globalMaxHappy = optimal.maxHappy;
+            exampleOptimal = optimal.bestCombination;
+
+            // 初始化菜单
+            initLevelMenu();
+
+            // 渲染物品
+            renderItems();
+
+            // 更新UI
+            updateAll();
+
+            // 绑定重置按钮
+            document.getElementById('reset-btn').addEventListener('click', resetCurrentLevel);
+        });
+    })();
+</script>
+</body>
+</html>

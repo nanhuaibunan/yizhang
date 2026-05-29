@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>马卡龙工坊 🧮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #e8f4ff 50%, #fff5e6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(255, 182, 193, 0.3);
+            padding: 25px;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            color: #ff6b9d;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #7ec8e3;
+            font-size: 1em;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .step-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step-dot.active {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .step-dot.completed {
+            background: linear-gradient(135deg, #90d690, #b8e6b8);
+            color: white;
+        }
+
+        .step-dot::after {
+            content: attr(data-name);
+            position: absolute;
+            bottom: -20px;
+            font-size: 0.7em;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .game-area {
+            background: linear-gradient(135deg, #fff9fb, #f0f9ff);
+            border-radius: 20px;
+            padding: 25px;
+            min-height: 450px;
+            border: 3px solid #ffd3e1;
+        }
+
+        .problem-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #ff6b9d;
+        }
+
+        .problem-title {
+            color: #ff6b9d;
+            font-size: 1.3em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .problem-desc {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1.05em;
+            margin-bottom: 10px;
+        }
+
+        .equation-box {
+            background: linear-gradient(135deg, #e8f4ff, #d4e9f7);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #a8d8ea;
+            text-align: center;
+        }
+
+        .equation-title {
+            color: #2c5f7c;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .equation-display {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            color: #333;
+            margin: 8px 0;
+            border-left: 4px solid #ff6b9d;
+        }
+
+        .variable-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffd3e1, #ffadc6);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin: 3px;
+        }
+
+        .visual-box {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .balance-scale {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .scale-pan {
+            width: 140px;
+            min-height: 100px;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            transition: all 0.3s;
+        }
+
+        .scale-pan.active {
+            border-color: #90d690;
+            background: rgba(144, 214, 144, 0.1);
+        }
+
+        .scale-center {
+            font-size: 2em;
+            color: #ff6b9d;
+        }
+
+        .macaron-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            margin: 8px 0;
+        }
+
+        .macaron {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .macaron.pink { background: linear-gradient(135deg, #ffd3e1, #ffadc6); }
+        .macaron.blue { background: linear-gradient(135deg, #a8d8ea, #7ec8e3); }
+        .macaron.green { background: linear-gradient(135deg, #b8e6b8, #90d690); }
+        .macaron.yellow { background: linear-gradient(135deg, #fff4cc, #ffe6a8); }
+
+        .unknown-box {
+            width: 35px;
+            height: 35px;
+            border: 3px dashed #ff6b9d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff6b9d;
+            font-weight: bold;
+            background: white;
+        }
+
+        .input-area {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .math-input {
+            width: 130px;
+            height: 45px;
+            border: 3px solid #ffd3e1;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.2em;
+            color: #ff6b9d;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #a8d8ea, #7ec8e3);
+            color: white;
+        }
+
+        .hint-box {
+            background: #fff9e6;
+            border: 2px dashed #ffd93d;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #8b6914;
+            display: none;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .hint-box.show {
+            display: block;
+        }
+
+        .result-panel {
+            background: linear-gradient(135deg, #e6ffe6, #d4f5d4);
+            border: 2px solid #90d690;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        .step-solution {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 400px;
+            animation: popIn 0.5s;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .score-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .number-line {
+            width: 100%;
+            height: 80px;
+            background: white;
+            border-radius: 10px;
+            position: relative;
+            margin: 15px 0;
+            border: 2px solid #e0e0e0;
+        }
+
+        .relation-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .arrow {
+            color: #ff6b9d;
+            font-size: 1.5em;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="game-container">
+        <div class="score-display">
+            ⭐ <span id="score">0</span>/5
+        </div>
+
+        <div class="header">
+            <h1 class="title">
+                <span>🧮</span>
+                马卡龙代数工坊
+                <span>🧁</span>
+            </h1>
+            <p class="subtitle">用方程解决烘焙难题，适合五六年级</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="step-dot active" data-step="1" data-name="一元">x</div>
+            <div class="step-dot" data-step="2" data-name="二元">x,y</div>
+            <div class="step-dot" data-step="3" data-name="倍数">kx</div>
+            <div class="step-dot" data-step="4" data-name="和差">x+y</div>
+            <div class="step-dot" data-step="5" data-name="应用">🎯</div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <!-- 动态内容 -->
+        </div>
+    </div>
+
+    <!-- 胜利弹窗 -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div style="font-size: 4em; margin-bottom: 15px;">🎉</div>
+            <h2 style="color: #ff6b9d; margin-bottom: 10px;">方程解对了！</h2>
+            <p style="color: #666; margin-bottom: 15px;">你真是个代数小达人！</p>
+            <button class="btn btn-primary" onclick="nextStep()">下一关 →</button>
+        </div>
+    </div>
+
+    <!-- 完成弹窗 -->
+    <div class="modal" id="completeModal">
+        <div class="modal-content">
+            <div style="font-size: 5em; margin-bottom: 15px;">🏆🧮🏆</div>
+            <h2 style="color: #ff6b9d; margin-bottom: 10px;">代数大师！</h2>
+            <p style="color: #666; margin-bottom: 15px;">你已经掌握方程解题啦！</p>
+            <p style="color: #ff6b9d; font-size: 1.2em; margin-bottom: 15px;">
+                得分: <span id="finalScore">0</span>/5
+            </p>
+            <button class="btn btn-primary" onclick="restartGame()">再玩一次 ↺</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let score = 0;
+
+        const steps = [
+            {
+                title: "一元一次方程",
+                icon: "🔍",
+                desc: "一个粉色马卡龙的质量是 x 克，3 个同样的马卡龙加上 20 克糖粉一共重 80 克。列方程求 x。",
+                variables: ["x = 一个马卡龙的质量(克)"],
+                equation: "3x + 20 = 80",
+                visual: "equation",
+                answer: 20,
+                unit: "克",
+                hint: "解方程步骤：<br>3x + 20 = 80<br>两边同时减 20：3x = 60<br>两边同时除以 3：x = 20",
+                steps: [
+                    "3x + 20 = 80",
+                    "3x = 80 - 20 = 60",
+                    "x = 60 ÷ 3 = 20"
+                ]
+            },
+            {
+                title: "二元一次方程组",
+                icon: "⚖️",
+                desc: "买 2 个粉色马卡龙和 3 个蓝色马卡龙一共 70 元。买 2 个粉色和 1 个蓝色一共 50 元。设粉色为 x 元，蓝色为 y 元，求价格。",
+                variables: ["x = 粉色马卡龙价格", "y = 蓝色马卡龙价格"],
+                equations: ["2x + 3y = 70", "2x + y = 50"],
+                visual: "system",
+                answerX: 20,
+                answerY: 10,
+                unit: "元",
+                hint: "用消元法：<br>第一个方程减第二个方程<br>(2x+3y) - (2x+y) = 70-50<br>2y = 20，所以 y = 10<br>代入得 x = 20",
+                steps: [
+                    "2x + 3y = 70  ...①",
+                    "2x + y = 50   ...②",
+                    "① - ②: 2y = 20",
+                    "y = 10",
+                    "代入②: 2x + 10 = 50",
+                    "x = 20"
+                ]
+            },
+            {
+                title: "倍数关系",
+                icon: "📊",
+                desc: "糖粉的质量是杏仁粉的 3 倍，两者一共 400 克。设杏仁粉为 x 克，列方程求解。",
+                variables: ["x = 杏仁粉质量(克)", "3x = 糖粉质量(克)"],
+                equation: "x + 3x = 400",
+                visual: "multiple",
+                answer: 100,
+                unit: "克",
+                hint: "糖粉是杏仁粉的 3 倍<br>所以糖粉 = 3x<br>方程：x + 3x = 400<br>4x = 400，x = 100",
+                steps: [
+                    "x + 3x = 400",
+                    "4x = 400",
+                    "x = 100",
+                    "杏仁粉 100g，糖粉 300g"
+                ]
+            },
+            {
+                title: "和差问题",
+                icon: "➕➖",
+                desc: "大盒和小盒一共装 24 个马卡龙，大盒比小盒多装 6 个。设小盒装 x 个，列方程求各装多少。",
+                variables: ["x = 小盒装的数量", "x + 6 = 大盒装的数量"],
+                equation: "x + (x + 6) = 24",
+                visual: "sumdiff",
+                answerX: 9,
+                answerBig: 15,
+                unit: "个",
+                hint: "小盒：x，大盒：x + 6<br>方程：x + (x+6) = 24<br>2x + 6 = 24<br>2x = 18，x = 9",
+                steps: [
+                    "x + (x + 6) = 24",
+                    "2x + 6 = 24",
+                    "2x = 18",
+                    "x = 9",
+                    "小盒 9 个，大盒 15 个"
+                ]
+            },
+            {
+                title: "方程应用",
+                icon: "🎯",
+                desc: "烤箱温度从 x°C 开始，每分钟升高 15°C，4 分钟后达到 100°C。列方程求初始温度 x。",
+                variables: ["x = 初始温度(°C)"],
+                equation: "x + 15 × 4 = 100",
+                visual: "temp",
+                answer: 40,
+                unit: "°C",
+                hint: "4 分钟升高：15 × 4 = 60°C<br>方程：x + 60 = 100<br>x = 100 - 60 = 40",
+                steps: [
+                    "x + 15 × 4 = 100",
+                    "x + 60 = 100",
+                    "x = 100 - 60",
+                    "x = 40"
+                ]
+            }
+        ];
+
+        function initGame() {
+            loadStep(1);
+        }
+
+        function loadStep(step) {
+            currentStep = step;
+            const data = steps[step - 1];
+
+            document.querySelectorAll('.step-dot').forEach((dot, idx) => {
+                dot.classList.remove('active', 'completed');
+                if (idx < step - 1) dot.classList.add('completed');
+                else if (idx === step - 1) dot.classList.add('active');
+            });
+
+            let html = `
+                <div class="problem-card">
+                    <div class="problem-title">
+                        <span>${data.icon}</span>
+                        第 ${step} 关：${data.title}
+                    </div>
+                    <div class="problem-desc">${data.desc}</div>
+
+                    <div class="equation-box">
+                        <div class="equation-title">📐 设未知数</div>
+                        <div>
+                            ${data.variables.map(v => `<span class="variable-tag">${v}</span>`).join('')}
+                        </div>
+                        ${data.equations ? 
+                            data.equations.map(eq => `<div class="equation-display">${eq}</div>`).join('') :
+                            `<div class="equation-display">${data.equation}</div>`
+                        }
+                    </div>
+
+                    ${generateVisual(data)}
+
+                    <div class="input-area">
+                        <p style="color: #666; margin-bottom: 10px;">求解方程，输入答案：</p>
+                        ${step === 2 ? `
+                            <div style="margin-bottom: 10px;">
+                                <span style="color:#ff6b9d;">x = </span>
+                                <input type="number" class="math-input" id="answerX" placeholder="?" style="width:100px;">
+                                <span style="color:#ff6b9d;margin-left:10px;">y = </span>
+                                <input type="number" class="math-input" id="answerY" placeholder="?" style="width:100px;">
+                            </div>
+                        ` : step === 4 ? `
+                            <div style="margin-bottom: 10px;">
+                                <span style="color:#ff6b9d;">小盒 x = </span>
+                                <input type="number" class="math-input" id="answerX" placeholder="?" style="width:100px;">
+                                <span style="color:#ff6b9d;margin-left:10px;">大盒 = </span>
+                                <input type="number" class="math-input" id="answerBig" placeholder="?" style="width:100px;">
+                            </div>
+                        ` : `
+                            <input type="number" class="math-input" id="answerInput" placeholder="?">
+                        `}
+                        <span style="color: #ff6b9d; font-size: 1.1em; margin-left: 10px;">${data.unit}</span>
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-secondary" onclick="showHint()">💡 解题提示</button>
+                            <button class="btn btn-primary" onclick="checkAnswer()">✓ 验证答案</button>
+                        </div>
+                    </div>
+
+                    <div class="hint-box" id="hintBox">
+                        <strong>💭 解题步骤：</strong><br>
+                        ${data.hint}
+                    </div>
+
+                    <div class="result-panel" id="resultPanel">
+                        <strong>✅ 方程解对了！</strong>
+                        <div id="solutionSteps"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('gameArea').innerHTML = html;
+        }
+
+        function generateVisual(data) {
+            if (data.visual === 'equation') {
+                return `
+                    <div class="visual-box">
+                        <div class="relation-arrow">
+                            <div>
+                                <div class="macaron-group">
+                                    <div class="macaron pink">🧁</div>
+                                    <div class="macaron pink">🧁</div>
+                                    <div class="macaron pink">🧁</div>
+                                </div>
+                                <div>3x</div>
+                            </div>
+                            <span class="arrow">+</span>
+                            <div>
+                                <div style="background:#fff4cc;padding:8px 15px;border-radius:8px;">20g糖粉</div>
+                            </div>
+                            <span class="arrow">=</span>
+                            <div style="background:#90d690;color:white;padding:8px 15px;border-radius:8px;">80g</div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.visual === 'system') {
+                return `
+                    <div class="visual-box">
+                        <div style="display:flex;justify-content:center;gap:20px;margin:10px 0;">
+                            <div style="background:#ffd3e1;padding:10px;border-radius:10px;">
+                                <div style="font-size:0.8em;color:#666;">粉色 x 元</div>
+                                <div class="macaron-group">
+                                    <div class="macaron pink">🧁</div>
+                                    <div class="macaron pink">🧁</div>
+                                </div>
+                                <div style="font-size:0.8em;">+</div>
+                                <div class="macaron-group">
+                                    <div class="macaron blue">🧁</div>
+                                    <div class="macaron blue">🧁</div>
+                                    <div class="macaron blue">🧁</div>
+                                </div>
+                                <div style="font-size:0.8em;color:#666;">蓝色 y 元</div>
+                                <div style="margin-top:5px;font-weight:bold;">= 70元</div>
+                            </div>
+                            <div style="background:#a8d8ea;padding:10px;border-radius:10px;">
+                                <div style="font-size:0.8em;color:#666;">粉色 x 元</div>
+                                <div class="macaron-group">
+                                    <div class="macaron pink">🧁</div>
+                                    <div class="macaron pink">🧁</div>
+                                </div>
+                                <div style="font-size:0.8em;">+</div>
+                                <div class="macaron-group">
+                                    <div class="macaron blue">🧁</div>
+                                </div>
+                                <div style="font-size:0.8em;color:#666;">蓝色 y 元</div>
+                                <div style="margin-top:5px;font-weight:bold;">= 50元</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.visual === 'multiple') {
+                return `
+                    <div class="visual-box">
+                        <div style="display:flex;justify-content:center;align-items:center;gap:15px;margin:10px 0;">
+                            <div>
+                                <div class="macaron-group">
+                                    <div class="macaron green">🥜</div>
+                                </div>
+                                <div>杏仁粉 x</div>
+                            </div>
+                            <span style="font-size:1.5em;color:#ff6b9d;">+</span>
+                            <div>
+                                <div class="macaron-group">
+                                    <div class="macaron yellow">🍬</div>
+                                    <div class="macaron yellow">🍬</div>
+                                    <div class="macaron yellow">🍬</div>
+                                </div>
+                                <div>糖粉 3x</div>
+                            </div>
+                            <span style="font-size:1.5em;color:#ff6b9d;">=</span>
+                            <div style="background:#90d690;color:white;padding:10px 20px;border-radius:10px;font-weight:bold;">400g</div>
+                        </div>
+                        <div style="color:#666;font-size:0.9em;">糖粉是杏仁粉的 3 倍</div>
+                    </div>
+                `;
+            } else if (data.visual === 'sumdiff') {
+                return `
+                    <div class="visual-box">
+                        <div style="display:flex;justify-content:center;gap:20px;margin:10px 0;">
+                            <div style="border:3px solid #a8d8ea;border-radius:10px;padding:15px;">
+                                <div style="font-size:0.8em;color:#666;margin-bottom:5px;">小盒</div>
+                                <div class="macaron-group">
+                                    ${Array(9).fill('<div class="macaron pink" style="width:25px;height:25px;"></div>').join('')}
+                                </div>
+                                <div style="margin-top:5px;">x 个</div>
+                            </div>
+                            <div style="border:3px solid #ff6b9d;border-radius:10px;padding:15px;">
+                                <div style="font-size:0.8em;color:#666;margin-bottom:5px;">大盒（多6个）</div>
+                                <div class="macaron-group">
+                                    ${Array(15).fill('<div class="macaron pink" style="width:25px;height:25px;"></div>').join('')}
+                                </div>
+                                <div style="margin-top:5px;">x+6 个</div>
+                            </div>
+                        </div>
+                        <div style="color:#666;">一共 24 个</div>
+                    </div>
+                `;
+            } else if (data.visual === 'temp') {
+                return `
+                    <div class="visual-box">
+                        <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0;">
+                            <div style="text-align:center;">
+                                <div style="background:#a8d8ea;color:white;padding:10px 15px;border-radius:10px;margin-bottom:5px;">初始 x°C</div>
+                                <div style="font-size:0.8em;color:#666;">?</div>
+                            </div>
+                            <span style="font-size:1.5em;color:#ff6b9d;">+</span>
+                            <div style="text-align:center;">
+                                <div style="background:#ffd3e1;padding:10px 15px;border-radius:10px;margin-bottom:5px;">每分钟+15°C</div>
+                                <div style="font-size:0.8em;color:#666;">× 4分钟</div>
+                            </div>
+                            <span style="font-size:1.5em;color:#ff6b9d;">=</span>
+                            <div style="background:#90d690;color:white;padding:10px 20px;border-radius:10px;font-weight:bold;">100°C</div>
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        function showHint() {
+            document.getElementById('hintBox').classList.add('show');
+        }
+
+        function checkAnswer() {
+            const data = steps[currentStep - 1];
+            let correct = false;
+
+            if (currentStep === 2) {
+                const x = parseInt(document.getElementById('answerX').value);
+                const y = parseInt(document.getElementById('answerY').value);
+                correct = (x === 20 && y === 10);
+            } else if (currentStep === 4) {
+                const x = parseInt(document.getElementById('answerX').value);
+                const big = parseInt(document.getElementById('answerBig').value);
+                correct = (x === 9 && big === 15);
+            } else {
+                const val = parseInt(document.getElementById('answerInput').value);
+                correct = (val === data.answer);
+            }
+
+            if (correct) {
+                document.getElementById('resultPanel').classList.add('show');
+
+                // 显示解题步骤
+                const stepsDiv = document.getElementById('solutionSteps');
+                stepsDiv.innerHTML = data.steps.map((step, i) => 
+                    `<div class="step-solution">步骤${i+1}: ${step}</div>`
+                ).join('');
+
+                score++;
+                document.getElementById('score').textContent = score;
+
+                setTimeout(() => {
+                    if (currentStep === 5) {
+                        document.getElementById('finalScore').textContent = score;
+                        document.getElementById('completeModal').classList.add('show');
+                    } else {
+                        document.getElementById('successModal').classList.add('show');
+                    }
+                }, 1500);
+            } else {
+                alert('答案不对哦，看看提示再试一次！💡');
+            }
+        }
+
+        function nextStep() {
+            document.getElementById('successModal').classList.remove('show');
+            loadStep(currentStep + 1);
+        }
+
+        function restartGame() {
+            document.getElementById('completeModal').classList.remove('show');
+            score = 0;
+            document.getElementById('score').textContent = score;
+            loadStep(1);
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('step-dot') && e.target.classList.contains('completed')) {
+                loadStep(parseInt(e.target.dataset.step));
+            }
+        });
+
+        initGame();
+    </script>
+</body>
+</html>

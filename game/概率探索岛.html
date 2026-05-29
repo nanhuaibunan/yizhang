@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>概率探索岛 - 小学生概率游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6ecbf5 0%, #059ee3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            border: 8px solid #ffcc00;
+        }
+        
+        header {
+            background: linear-gradient(to right, #ff6b6b, #ffcc00);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            text-shadow: 3px 3px 0 #ff6b6b;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            min-height: 600px;
+        }
+        
+        .game-selector {
+            flex: 0 0 250px;
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-right: 3px dashed #6ecbf5;
+        }
+        
+        .game-title {
+            font-size: 1.4rem;
+            color: #059ee3;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffcc00;
+        }
+        
+        .game-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: #fff;
+            border: none;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid #ffcc00;
+        }
+        
+        .game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            background-color: #e6f7ff;
+        }
+        
+        .game-btn.active {
+            background-color: #ffcc00;
+            color: #333;
+            border-left: 5px solid #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .game-icon {
+            display: inline-block;
+            width: 30px;
+            text-align: center;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .game-display {
+            flex: 1;
+            padding: 25px;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-content {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .game-content.active {
+            display: flex;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .game-name {
+            font-size: 1.8rem;
+            color: #059ee3;
+        }
+        
+        .probability-display {
+            background-color: #f0f7ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #6ecbf5;
+        }
+        
+        .probability-text {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .probability-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .game-canvas {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .primary-btn {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        
+        .primary-btn:hover {
+            background-color: #ff5252;
+            transform: scale(1.05);
+        }
+        
+        .secondary-btn {
+            background-color: #6ecbf5;
+            color: white;
+        }
+        
+        .secondary-btn:hover {
+            background-color: #4ab8f2;
+            transform: scale(1.05);
+        }
+        
+        .stats-area {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f0f7ff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 2px solid #6ecbf5;
+        }
+        
+        .stat-box {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #059ee3;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .coin {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+        
+        .coin-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            font-size: 3rem;
+            font-weight: bold;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+        }
+        
+        .coin-front {
+            background: linear-gradient(45deg, #ffcc00, #ffaa00);
+            color: #8a6d00;
+            border: 10px solid #e6b800;
+        }
+        
+        .coin-back {
+            background: linear-gradient(45deg, #f0f0f0, #cccccc);
+            color: #666;
+            border: 10px solid #b3b3b3;
+            transform: rotateY(180deg);
+        }
+        
+        .spinner-container {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .spinner-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 10px solid #ffcc00;
+            transition: transform 3s cubic-bezier(0.1, 0.7, 0.1, 1);
+        }
+        
+        .spinner-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            left: 0;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .spinner-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            z-index: 10;
+            color: #ff6b6b;
+            font-size: 2.5rem;
+        }
+        
+        .marbles-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+        
+        .marble {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .marble:hover {
+            transform: scale(1.1);
+        }
+        
+        .marble.red {
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #cc0000);
+            color: white;
+        }
+        
+        .marble.blue {
+            background: radial-gradient(circle at 30% 30%, #6ecbf5, #059ee3);
+            color: white;
+        }
+        
+        .marble.green {
+            background: radial-gradient(circle at 30% 30%, #6bff87, #00cc44);
+            color: white;
+        }
+        
+        .marble.yellow {
+            background: radial-gradient(circle at 30% 30%, #ffcc00, #e6b800);
+            color: #333;
+        }
+        
+        .results-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: rgba(255,255,255,0.7);
+            border-radius: 10px;
+            max-width: 600px;
+        }
+        
+        .result-item {
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .result-item.red {
+            background-color: #ffcccc;
+            color: #cc0000;
+        }
+        
+        .result-item.blue {
+            background-color: #cce7ff;
+            color: #0066cc;
+        }
+        
+        .result-item.green {
+            background-color: #ccffcc;
+            color: #006600;
+        }
+        
+        .result-item.yellow {
+            background-color: #ffffcc;
+            color: #996600;
+        }
+        
+        .explanation {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border-left: 5px solid #059ee3;
+        }
+        
+        .explanation h3 {
+            color: #059ee3;
+            margin-bottom: 10px;
+        }
+        
+        .explanation p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .teacher-notes {
+            background-color: #fff9e6;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 2px dashed #ffcc00;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .game-selector {
+                border-right: none;
+                border-bottom: 3px dashed #6ecbf5;
+            }
+            
+            .game-btn {
+                padding: 12px;
+                font-size: 1rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>概率探索岛</h1>
+            <p class="subtitle">通过互动游戏学习概率概念 - 适合小学课堂展示</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="game-selector">
+                <h2 class="game-title">选择游戏</h2>
+                <button class="game-btn active" data-game="coin">
+                    <span class="game-icon"><i class="fas fa-coins"></i></span>
+                    抛硬币实验
+                </button>
+                <button class="game-btn" data-game="spinner">
+                    <span class="game-icon"><i class="fas fa-sync-alt"></i></span>
+                    幸运大转盘
+                </button>
+                <button class="game-btn" data-game="marbles">
+                    <span class="game-icon"><i class="fas fa-gem"></i></span>
+                    彩色弹珠抽奖
+                </button>
+                <button class="game-btn" data-game="dice">
+                    <span class="game-icon"><i class="fas fa-dice"></i></span>
+                    掷骰子挑战
+                </button>
+                
+                <div class="teacher-notes">
+                    <p><strong>教师提示：</strong>每个游戏都展示了不同的概率概念。点击"重置"按钮可以重新开始统计，帮助学生观察频率如何接近概率。</p>
+                </div>
+            </div>
+            
+            <div class="game-display">
+                <!-- 抛硬币实验 -->
+                <div class="game-content active" id="coin-game">
+                    <div class="game-header">
+                        <h2 class="game-name">抛硬币实验</h2>
+                        <div class="probability-display">
+                            <div class="probability-text">理论概率：正面 = 1/2，反面 = 1/2</div>
+                            <div class="probability-text">实际概率：<span id="coin-probability">正面: 0/0 (0%)，反面: 0/0 (0%)</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-canvas">
+                        <div class="coin" id="coin">
+                            <div class="coin-side coin-front">
+                                正面
+                            </div>
+                            <div class="coin-side coin-back">
+                                反面
+                            </div>
+                        </div>
+                        
+                        <p>点击硬币进行抛掷，观察正反面出现的概率</p>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="control-btn primary-btn" id="flip-coin">
+                            <i class="fas fa-hand-point-up"></i> 抛硬币
+                        </button>
+                        <button class="control-btn secondary-btn" id="flip-10-coins">
+                            <i class="fas fa-forward"></i> 连续抛10次
+                        </button>
+                        <button class="control-btn secondary-btn" id="reset-coin">
+                            <i class="fas fa-redo"></i> 重置统计
+                        </button>
+                    </div>
+                    
+                    <div class="stats-area">
+                        <div class="stat-box">
+                            <div class="stat-value" id="coin-total">0</div>
+                            <div class="stat-label">总次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="coin-heads">0</div>
+                            <div class="stat-label">正面次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="coin-tails">0</div>
+                            <div class="stat-label">反面次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="coin-ratio">0%</div>
+                            <div class="stat-label">正面比例</div>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation">
+                        <h3>抛硬币的概率原理</h3>
+                        <p>一枚公平的硬币有两个面：正面和反面。每次抛掷时，出现正面或反面的可能性是相等的，都是1/2（或50%）。</p>
+                        <p>随着抛掷次数增加，实际结果的比例会越来越接近理论概率，这叫做"大数定律"。</p>
+                    </div>
+                </div>
+                
+                <!-- 幸运大转盘 -->
+                <div class="game-content" id="spinner-game">
+                    <div class="game-header">
+                        <h2 class="game-name">幸运大转盘</h2>
+                        <div class="probability-display">
+                            <div class="probability-text">转盘区域概率：红色(30%)，蓝色(25%)，绿色(20%)，黄色(15%)，紫色(10%)</div>
+                            <div class="probability-text">当前结果：<span id="spinner-result">等待旋转...</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-canvas">
+                        <div class="spinner-container">
+                            <div class="spinner-pointer">
+                                <i class="fas fa-caret-down"></i>
+                            </div>
+                            <div class="spinner-wheel" id="spinner-wheel">
+                                <!-- 转盘扇形将通过JS动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <p>点击"旋转转盘"按钮，观察指针停在哪个颜色区域</p>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="control-btn primary-btn" id="spin-wheel">
+                            <i class="fas fa-redo-alt"></i> 旋转转盘
+                        </button>
+                        <button class="control-btn secondary-btn" id="spin-5-times">
+                            <i class="fas fa-forward"></i> 连续旋转5次
+                        </button>
+                        <button class="control-btn secondary-btn" id="reset-spinner">
+                            <i class="fas fa-redo"></i> 重置统计
+                        </button>
+                    </div>
+                    
+                    <div class="stats-area">
+                        <div class="stat-box">
+                            <div class="stat-value" id="spinner-total">0</div>
+                            <div class="stat-label">总次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="spinner-red">0</div>
+                            <div class="stat-label">红色次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="spinner-blue">0</div>
+                            <div class="stat-label">蓝色次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="spinner-green">0</div>
+                            <div class="stat-label">绿色次数</div>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation">
+                        <h3>转盘的概率原理</h3>
+                        <p>转盘的不同颜色区域大小不同，因此指针停在每个区域的概率也不同。区域越大，被选中的概率就越高。</p>
+                        <p>在这个转盘中，红色区域最大(30%)，紫色区域最小(10%)。通过多次旋转，我们可以验证每个区域出现的频率是否接近其面积比例。</p>
+                    </div>
+                </div>
+                
+                <!-- 彩色弹珠抽奖 -->
+                <div class="game-content" id="marbles-game">
+                    <div class="game-header">
+                        <h2 class="game-name">彩色弹珠抽奖</h2>
+                        <div class="probability-display">
+                            <div class="probability-text">袋中弹珠：红色(4个)，蓝色(3个)，绿色(2个)，黄色(1个)</div>
+                            <div class="probability-text">当前概率：<span id="marble-probability">点击弹珠抽取</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-canvas">
+                        <div class="marbles-container" id="marbles-bag">
+                            <!-- 弹珠将通过JS动态生成 -->
+                        </div>
+                        
+                        <p>从袋中随机抽取一个弹珠，观察不同颜色被抽中的概率</p>
+                        
+                        <div class="results-container" id="marble-results">
+                            <!-- 抽取结果将在这里显示 -->
+                        </div>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="control-btn primary-btn" id="draw-marble">
+                            <i class="fas fa-hand-rock"></i> 随机抽取
+                        </button>
+                        <button class="control-btn secondary-btn" id="draw-5-marbles">
+                            <i class="fas fa-forward"></i> 连续抽取5次
+                        </button>
+                        <button class="control-btn secondary-btn" id="reset-marbles">
+                            <i class="fas fa-redo"></i> 重置统计
+                        </button>
+                    </div>
+                    
+                    <div class="stats-area">
+                        <div class="stat-box">
+                            <div class="stat-value" id="marble-total">0</div>
+                            <div class="stat-label">抽取次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="marble-red">0</div>
+                            <div class="stat-label">红色次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="marble-blue">0</div>
+                            <div class="stat-label">蓝色次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="marble-green">0</div>
+                            <div class="stat-label">绿色次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="marble-yellow">0</div>
+                            <div class="stat-label">黄色次数</div>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation">
+                        <h3>抽弹珠的概率原理</h3>
+                        <p>袋子里有不同颜色的弹珠，每种颜色的数量不同。抽到某种颜色弹珠的概率等于该颜色弹珠数量除以弹珠总数。</p>
+                        <p>在这个例子中：红色概率=4/10=40%，蓝色概率=3/10=30%，绿色概率=2/10=20%，黄色概率=1/10=10%。</p>
+                    </div>
+                </div>
+                
+                <!-- 掷骰子挑战 -->
+                <div class="game-content" id="dice-game">
+                    <div class="game-header">
+                        <h2 class="game-name">掷骰子挑战</h2>
+                        <div class="probability-display">
+                            <div class="probability-text">骰子有6个面，每个面出现的概率都是1/6（约16.67%）</div>
+                            <div class="probability-text">当前结果：<span id="dice-result">等待投掷...</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-canvas">
+                        <div class="dice-container" id="dice-container">
+                            <div class="dice" id="dice">
+                                <div class="dice-face" id="dice-face">⚅</div>
+                            </div>
+                        </div>
+                        
+                        <p>点击"掷骰子"按钮，观察哪个数字出现得最频繁</p>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="control-btn primary-btn" id="roll-dice">
+                            <i class="fas fa-dice"></i> 掷骰子
+                        </button>
+                        <button class="control-btn secondary-btn" id="roll-10-dice">
+                            <i class="fas fa-forward"></i> 连续掷10次
+                        </button>
+                        <button class="control-btn secondary-btn" id="reset-dice">
+                            <i class="fas fa-redo"></i> 重置统计
+                        </button>
+                    </div>
+                    
+                    <div class="stats-area">
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-total">0</div>
+                            <div class="stat-label">总次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-1">0</div>
+                            <div class="stat-label">数字1</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-2">0</div>
+                            <div class="stat-label">数字2</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-3">0</div>
+                            <div class="stat-label">数字3</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-4">0</div>
+                            <div class="stat-label">数字4</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-5">0</div>
+                            <div class="stat-label">数字5</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="dice-6">0</div>
+                            <div class="stat-label">数字6</div>
+                        </div>
+                    </div>
+                    
+                    <div class="explanation">
+                        <h3>掷骰子的概率原理</h3>
+                        <p>一个公平的骰子有6个面，每个面出现的概率都是1/6（约16.67%）。</p>
+                        <p>我们可以计算某些事件的概率，例如：掷出偶数的概率 = 3/6 = 1/2，掷出大于4的概率 = 2/6 = 1/3。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            coin: { total: 0, heads: 0, tails: 0 },
+            spinner: { total: 0, red: 0, blue: 0, green: 0, yellow: 0, purple: 0 },
+            marbles: { total: 0, red: 0, blue: 0, green: 0, yellow: 0 },
+            dice: { total: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
+        };
+
+        // 转盘配置
+        const spinnerConfig = [
+            { color: '#ff6b6b', label: '红色', probability: 0.30, angle: 0 },
+            { color: '#6ecbf5', label: '蓝色', probability: 0.25, angle: 108 },
+            { color: '#6bff87', label: '绿色', probability: 0.20, angle: 198 },
+            { color: '#ffcc00', label: '黄色', probability: 0.15, angle: 270 },
+            { color: '#b266ff', label: '紫色', probability: 0.10, angle: 324 }
+        ];
+
+        // 弹珠配置
+        const marbleConfig = [
+            { color: 'red', count: 4, probability: 0.4 },
+            { color: 'blue', count: 3, probability: 0.3 },
+            { color: 'green', count: 2, probability: 0.2 },
+            { color: 'yellow', count: 1, probability: 0.1 }
+        ];
+
+        // 骰子面符号
+        const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+        // DOM元素
+        const gameButtons = document.querySelectorAll('.game-btn');
+        const gameContents = document.querySelectorAll('.game-content');
+        const coinElement = document.getElementById('coin');
+        const spinnerWheel = document.getElementById('spinner-wheel');
+        const marblesBag = document.getElementById('marbles-bag');
+        const marbleResults = document.getElementById('marble-results');
+        const diceElement = document.getElementById('dice');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initSpinner();
+            initMarbles();
+            setupEventListeners();
+        });
+
+        // 初始化转盘
+        function initSpinner() {
+            spinnerWheel.innerHTML = '';
+            let currentAngle = 0;
+            
+            spinnerConfig.forEach((segment, index) => {
+                const segmentElement = document.createElement('div');
+                segmentElement.className = 'spinner-segment';
+                segmentElement.style.backgroundColor = segment.color;
+                segmentElement.style.transform = `rotate(${currentAngle}deg)`;
+                segmentElement.innerHTML = `<div style="transform: rotate(${segment.angle/2}deg);">${segment.label}</div>`;
+                spinnerWheel.appendChild(segmentElement);
+                
+                currentAngle += segment.probability * 360;
+            });
+        }
+
+        // 初始化弹珠
+        function initMarbles() {
+            marblesBag.innerHTML = '';
+            marbleResults.innerHTML = '';
+            
+            marbleConfig.forEach(config => {
+                for (let i = 0; i < config.count; i++) {
+                    const marble = document.createElement('div');
+                    marble.className = `marble ${config.color}`;
+                    marble.textContent = config.color === 'red' ? '红' : 
+                                        config.color === 'blue' ? '蓝' : 
+                                        config.color === 'green' ? '绿' : '黄';
+                    marblesBag.appendChild(marble);
+                }
+            });
+            
+            // 打乱弹珠顺序
+            for (let i = marblesBag.children.length; i >= 0; i--) {
+                marblesBag.appendChild(marblesBag.children[Math.random() * i | 0]);
+            }
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 游戏切换
+            gameButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const gameId = this.getAttribute('data-game');
+                    
+                    // 更新按钮状态
+                    gameButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应游戏
+                    gameContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(`${gameId}-game`).classList.add('active');
+                });
+            });
+
+            // 抛硬币
+            document.getElementById('flip-coin').addEventListener('click', flipCoin);
+            document.getElementById('flip-10-coins').addEventListener('click', () => flipMultipleCoins(10));
+            document.getElementById('reset-coin').addEventListener('click', resetCoinStats);
+            coinElement.addEventListener('click', flipCoin);
+
+            // 转盘
+            document.getElementById('spin-wheel').addEventListener('click', spinWheel);
+            document.getElementById('spin-5-times').addEventListener('click', () => spinMultipleTimes(5));
+            document.getElementById('reset-spinner').addEventListener('click', resetSpinnerStats);
+
+            // 弹珠
+            document.getElementById('draw-marble').addEventListener('click', drawMarble);
+            document.getElementById('draw-5-marbles').addEventListener('click', () => drawMultipleMarbles(5));
+            document.getElementById('reset-marbles').addEventListener('click', resetMarbleStats);
+
+            // 骰子
+            document.getElementById('roll-dice').addEventListener('click', rollDice);
+            document.getElementById('roll-10-dice').addEventListener('click', () => rollMultipleDice(10));
+            document.getElementById('reset-dice').addEventListener('click', resetDiceStats);
+        }
+
+        // 抛硬币函数
+        function flipCoin() {
+            const isHeads = Math.random() < 0.5;
+            const rotation = isHeads ? 0 : 1800; // 正面0度，反面1800度（多转几圈）
+            
+            // 动画效果
+            coinElement.style.transition = 'transform 1s';
+            coinElement.style.transform = `rotateY(${rotation}deg)`;
+            
+            // 更新状态
+            gameState.coin.total++;
+            if (isHeads) {
+                gameState.coin.heads++;
+            } else {
+                gameState.coin.tails++;
+            }
+            
+            // 更新UI
+            updateCoinUI();
+            
+            // 重置动画
+            setTimeout(() => {
+                coinElement.style.transition = 'none';
+                coinElement.style.transform = `rotateY(${isHeads ? 0 : 180}deg)`;
+                setTimeout(() => {
+                    coinElement.style.transition = 'transform 1s';
+                }, 50);
+            }, 1000);
+        }
+
+        // 连续抛硬币
+        function flipMultipleCoins(times) {
+            for (let i = 0; i < times; i++) {
+                setTimeout(() => flipCoin(), i * 300);
+            }
+        }
+
+        // 更新硬币UI
+        function updateCoinUI() {
+            document.getElementById('coin-total').textContent = gameState.coin.total;
+            document.getElementById('coin-heads').textContent = gameState.coin.heads;
+            document.getElementById('coin-tails').textContent = gameState.coin.tails;
+            
+            const headsRatio = gameState.coin.total > 0 ? 
+                (gameState.coin.heads / gameState.coin.total * 100).toFixed(1) : 0;
+            document.getElementById('coin-ratio').textContent = `${headsRatio}%`;
+            
+            const headsProb = gameState.coin.total > 0 ? 
+                `${gameState.coin.heads}/${gameState.coin.total} (${headsRatio}%)` : '0/0 (0%)';
+            const tailsProb = gameState.coin.total > 0 ? 
+                `${gameState.coin.tails}/${gameState.coin.total} (${(100 - headsRatio).toFixed(1)}%)` : '0/0 (0%)';
+            
+            document.getElementById('coin-probability').textContent = 
+                `正面: ${headsProb}，反面: ${tailsProb}`;
+        }
+
+        // 重置硬币统计
+        function resetCoinStats() {
+            gameState.coin.total = 0;
+            gameState.coin.heads = 0;
+            gameState.coin.tails = 0;
+            updateCoinUI();
+            coinElement.style.transition = 'transform 1s';
+            coinElement.style.transform = 'rotateY(0deg)';
+        }
+
+        // 旋转转盘
+        function spinWheel() {
+            // 生成随机结果
+            const random = Math.random();
+            let cumulative = 0;
+            let selectedSegment = null;
+            let selectedAngle = 0;
+            
+            for (let i = 0; i < spinnerConfig.length; i++) {
+                cumulative += spinnerConfig[i].probability;
+                if (random < cumulative) {
+                    selectedSegment = spinnerConfig[i];
+                    selectedAngle = 360 - (spinnerConfig[i].angle + (Math.random() * spinnerConfig[i].probability * 360));
+                    break;
+                }
+            }
+            
+            // 旋转动画
+            const currentRotation = parseInt(spinnerWheel.style.transform?.replace('rotate(', '')?.replace('deg)', '')) || 0;
+            const newRotation = currentRotation + 5 * 360 + selectedAngle; // 至少转5圈
+            
+            spinnerWheel.style.transition = 'transform 3s cubic-bezier(0.1, 0.7, 0.1, 1)';
+            spinnerWheel.style.transform = `rotate(${newRotation}deg)`;
+            
+            // 更新状态
+            gameState.spinner.total++;
+            gameState.spinner[selectedSegment.color === '#ff6b6b' ? 'red' : 
+                             selectedSegment.color === '#6ecbf5' ? 'blue' : 
+                             selectedSegment.color === '#6bff87' ? 'green' : 
+                             selectedSegment.color === '#ffcc00' ? 'yellow' : 'purple']++;
+            
+            // 更新UI
+            setTimeout(() => {
+                document.getElementById('spinner-result').textContent = 
+                    `指针停在：${selectedSegment.label}区域`;
+                updateSpinnerUI();
+            }, 3000);
+        }
+
+        // 连续旋转
+        function spinMultipleTimes(times) {
+            for (let i = 0; i < times; i++) {
+                setTimeout(() => spinWheel(), i * 3500);
+            }
+        }
+
+        // 更新转盘UI
+        function updateSpinnerUI() {
+            document.getElementById('spinner-total').textContent = gameState.spinner.total;
+            document.getElementById('spinner-red').textContent = gameState.spinner.red;
+            document.getElementById('spinner-blue').textContent = gameState.spinner.blue;
+            document.getElementById('spinner-green').textContent = gameState.spinner.green;
+        }
+
+        // 重置转盘统计
+        function resetSpinnerStats() {
+            gameState.spinner.total = 0;
+            gameState.spinner.red = 0;
+            gameState.spinner.blue = 0;
+            gameState.spinner.green = 0;
+            gameState.spinner.yellow = 0;
+            gameState.spinner.purple = 0;
+            updateSpinnerUI();
+            spinnerWheel.style.transition = 'transform 0.5s';
+            spinnerWheel.style.transform = 'rotate(0deg)';
+            document.getElementById('spinner-result').textContent = '等待旋转...';
+        }
+
+        // 抽取弹珠
+        function drawMarble() {
+            // 根据概率随机选择颜色
+            const random = Math.random();
+            let cumulative = 0;
+            let selectedColor = null;
+            
+            for (const config of marbleConfig) {
+                cumulative += config.probability;
+                if (random < cumulative) {
+                    selectedColor = config.color;
+                    break;
+                }
+            }
+            
+            // 更新状态
+            gameState.marbles.total++;
+            gameState.marbles[selectedColor]++;
+            
+            // 显示结果
+            const resultItem = document.createElement('div');
+            resultItem.className = `result-item ${selectedColor}`;
+            resultItem.textContent = selectedColor === 'red' ? '红色' : 
+                                     selectedColor === 'blue' ? '蓝色' : 
+                                     selectedColor === 'green' ? '绿' : '黄色';
+            marbleResults.prepend(resultItem);
+            
+            // 限制显示数量
+            if (marbleResults.children.length > 10) {
+                marbleResults.removeChild(marbleResults.lastChild);
+            }
+            
+            // 更新UI
+            updateMarbleUI();
+            
+            // 动画效果
+            const marbles = document.querySelectorAll('.marble');
+            const selectedMarbles = Array.from(marbles).filter(m => 
+                m.classList.contains(selectedColor));
+            
+            if (selectedMarbles.length > 0) {
+                const randomMarble = selectedMarbles[Math.floor(Math.random() * selectedMarbles.length)];
+                randomMarble.style.transform = 'scale(1.3)';
+                randomMarble.style.transition = 'transform 0.3s';
+                
+                setTimeout(() => {
+                    randomMarble.style.transform = 'scale(1)';
+                }, 500);
+            }
+        }
+
+        // 连续抽取弹珠
+        function drawMultipleMarbles(times) {
+            for (let i = 0; i < times; i++) {
+                setTimeout(() => drawMarble(), i * 500);
+            }
+        }
+
+        // 更新弹珠UI
+        function updateMarbleUI() {
+            document.getElementById('marble-total').textContent = gameState.marbles.total;
+            document.getElementById('marble-red').textContent = gameState.marbles.red;
+            document.getElementById('marble-blue').textContent = gameState.marbles.blue;
+            document.getElementById('marble-green').textContent = gameState.marbles.green;
+            document.getElementById('marble-yellow').textContent = gameState.marbles.yellow;
+            
+            const redProb = gameState.marbles.total > 0 ? 
+                `${gameState.marbles.red}/${gameState.marbles.total} (${(gameState.marbles.red/gameState.marbles.total*100).toFixed(1)}%)` : '0/0 (0%)';
+            const blueProb = gameState.marbles.total > 0 ? 
+                `${gameState.marbles.blue}/${gameState.marbles.total} (${(gameState.marbles.blue/gameState.marbles.total*100).toFixed(1)}%)` : '0/0 (0%)';
+            
+            document.getElementById('marble-probability').textContent = 
+                `红色: ${redProb}，蓝色: ${blueProb}`;
+        }
+
+        // 重置弹珠统计
+        function resetMarbleStats() {
+            gameState.marbles.total = 0;
+            gameState.marbles.red = 0;
+            gameState.marbles.blue = 0;
+            gameState.marbles.green = 0;
+            gameState.marbles.yellow = 0;
+            updateMarbleUI();
+            marbleResults.innerHTML = '';
+        }
+
+        // 掷骰子
+        function rollDice() {
+            const result = Math.floor(Math.random() * 6) + 1;
+            
+            // 动画效果
+            diceElement.style.transition = 'transform 0.8s';
+            diceElement.style.transform = 'rotateX(720deg) rotateY(720deg)';
+            
+            // 更新状态
+            gameState.dice.total++;
+            gameState.dice[result]++;
+            
+            // 更新UI
+            setTimeout(() => {
+                document.getElementById('dice-face').textContent = diceFaces[result-1];
+                document.getElementById('dice-result').textContent = `掷出数字: ${result}`;
+                updateDiceUI();
+                diceElement.style.transition = 'none';
+                diceElement.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                setTimeout(() => {
+                    diceElement.style.transition = 'transform 0.8s';
+                }, 50);
+            }, 800);
+        }
+
+        // 连续掷骰子
+        function rollMultipleDice(times) {
+            for (let i = 0; i < times; i++) {
+                setTimeout(() => rollDice(), i * 1000);
+            }
+        }
+
+        // 更新骰子UI
+        function updateDiceUI() {
+            document.getElementById('dice-total').textContent = gameState.dice.total;
+            document.getElementById('dice-1').textContent = gameState.dice[1];
+            document.getElementById('dice-2').textContent = gameState.dice[2];
+            document.getElementById('dice-3').textContent = gameState.dice[3];
+            document.getElementById('dice-4').textContent = gameState.dice[4];
+            document.getElementById('dice-5').textContent = gameState.dice[5];
+            document.getElementById('dice-6').textContent = gameState.dice[6];
+        }
+
+        // 重置骰子统计
+        function resetDiceStats() {
+            gameState.dice.total = 0;
+            for (let i = 1; i <= 6; i++) {
+                gameState.dice[i] = 0;
+            }
+            updateDiceUI();
+            document.getElementById('dice-result').textContent = '等待投掷...';
+        }
+    </script>
+</body>
+</html>

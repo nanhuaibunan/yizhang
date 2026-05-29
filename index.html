@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一章思维小屋</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Ma Shan Zheng', 'Microsoft YaHei', 'PingFang SC', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 0%, #ffecd2 50%, #ffeaa7 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '✨';
+            position: fixed;
+            top: 20%;
+            left: 5%;
+            font-size: 30px;
+            opacity: 0.6;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '🌟';
+            position: fixed;
+            top: 60%;
+            right: 8%;
+            font-size: 25px;
+            opacity: 0.5;
+            animation: float 4s ease-in-out infinite 1s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #f8b500 100%);
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.3);
+            flex-wrap: wrap;
+            border-radius: 0 0 30px 30px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '🌈';
+            position: absolute;
+            left: 20px;
+            top: -10px;
+            font-size: 24px;
+        }
+
+        .header::after {
+            content: '🦄';
+            position: absolute;
+            right: 30px;
+            top: -5px;
+            font-size: 28px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-item {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .watermark {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            object-fit: cover;
+            border: 4px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .watermark:hover {
+            transform: rotate(10deg) scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .home-section {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .home-section::before {
+            content: '🎈';
+            position: absolute;
+            top: -15px;
+            left: 50px;
+            font-size: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .home-section::after {
+            content: '🎀';
+            position: absolute;
+            top: -10px;
+            right: 60px;
+            font-size: 28px;
+            animation: float 3.5s ease-in-out infinite 0.5s;
+        }
+
+        .home-title {
+            color: #ff6b9d;
+            font-size: 32px;
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.2);
+        }
+
+        .home-content {
+            line-height: 1.9;
+            color: #555;
+            font-size: 17px;
+        }
+
+        .home-content p {
+            margin-bottom: 18px;
+        }
+
+        .home-content ul {
+            margin-left: 25px;
+            margin-bottom: 18px;
+        }
+
+        .home-content li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .home-content li::before {
+            content: '🌟';
+            position: absolute;
+            left: -20px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(253, 203, 110, 0.3);
+            transition: all 0.3s ease;
+            border: 3px solid white;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) rotate(2deg);
+            box-shadow: 0 12px 30px rgba(253, 203, 110, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .feature-title {
+            color: #e17055;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .recommend-section {
+            margin-top: 45px;
+            padding-top: 35px;
+            border-top: 3px dashed #fdcb6e;
+            position: relative;
+        }
+
+        .recommend-section::before {
+            content: '🎯';
+            position: absolute;
+            top: 10px;
+            left: 0;
+            font-size: 24px;
+        }
+
+        .recommend-section::after {
+            content: '🎯';
+            position: absolute;
+            top: 10px;
+            right: 0;
+            font-size: 24px;
+        }
+
+        .recommend-title {
+            color: #ff6b9d;
+            font-size: 26px;
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .recommend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .recommend-card {
+            background: linear-gradient(135deg, #fab1a0 0%, #fd79a8 50%, #e84393 100%);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(253, 121, 168, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: white;
+            border: 3px solid white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .recommend-card::before {
+            content: '✨';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            opacity: 0.7;
+        }
+
+        .recommend-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(253, 121, 168, 0.5);
+        }
+
+        .recommend-icon {
+            font-size: 55px;
+            margin-bottom: 18px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .recommend-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .recommend-card p {
+            font-size: 15px;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .contact-section {
+            margin-top: 45px;
+            padding-top: 35px;
+            border-top: 3px dashed #fdcb6e;
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f5 100%);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .contact-title {
+            color: #ff6b9d;
+            font-size: 22px;
+            margin-bottom: 25px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .contact-text {
+            font-size: 18px;
+            color: #555;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .contact-text strong {
+            color: #e17055;
+        }
+
+        .contact-phone {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-wechat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wechat-qrcode {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            border: 3px solid white;
+        }
+
+        .wechat-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #e17055;
+            font-size: 22px;
+            margin-bottom: 35px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 28px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 25px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #ffeaa7;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #ff6b9d, #f8b500, #fdcb6e);
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            border-color: #ff6b9d;
+        }
+
+        .game-icon {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 18px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            color: #e17055;
+            box-shadow: 0 6px 15px rgba(253, 203, 110, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover .game-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .game-card h3 {
+            color: #333;
+            font-size: 19px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .game-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .game-view {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 3px solid #ffeaa7;
+        }
+
+        .game-view-header {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            padding: 25px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-view-title {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .game-iframe {
+            width: 100%;
+            height: 700px;
+            border: none;
+        }
+
+        .help-section {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .help-title {
+            color: #ff6b9d;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.2);
+        }
+
+        .help-content {
+            line-height: 1.9;
+            color: #555;
+            font-size: 17px;
+        }
+
+        .help-content h3 {
+            color: #e17055;
+            font-size: 22px;
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .help-content h4 {
+            color: #667eea;
+            font-size: 18px;
+            margin: 20px 0 12px;
+        }
+
+        .help-content p {
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .help-content ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .help-content li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .help-content li::before {
+            content: '🌟';
+            position: absolute;
+            left: -25px;
+        }
+
+        .help-card {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 3px solid white;
+            box-shadow: 0 6px 15px rgba(253, 203, 110, 0.3);
+        }
+
+        .help-card h4 {
+            color: #e17055;
+            margin-top: 0;
+        }
+
+        .chat-section {
+            background: white;
+            border-radius: 30px;
+            padding: 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-title {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .message-bot .message-avatar {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+        }
+
+        .message-user .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+        }
+
+        .message-text {
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .message-bot .message-text {
+            background: white;
+            border: 2px solid #ffeaa7;
+            border-radius: 20px 20px 20px 5px;
+            color: #333;
+        }
+
+        .message-user .message-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 5px 20px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            padding-left: 5px;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #f0f0f0;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #ffeaa7;
+            border-radius: 30px;
+            font-size: 15px;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 10px rgba(255, 107, 157, 0.2);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+            background: white;
+            border: 2px solid #ffeaa7;
+            border-radius: 20px 20px 20px 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff6b9d;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* 平板适配 */
+        @media (max-width: 1024px) {
+            .header {
+                padding: 20px 30px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .nav {
+                gap: 10px;
+            }
+
+            .watermark {
+                width: 90px;
+                height: 90px;
+            }
+
+            .game-grid {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 20px;
+            }
+
+            .game-iframe {
+                height: 550px;
+            }
+
+            .contact-info {
+                gap: 25px;
+            }
+        }
+
+        /* 手机适配 */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 15px;
+                flex-direction: column;
+                gap: 15px;
+                border-radius: 0 0 25px 25px;
+            }
+
+            .header::before,
+            .header::after {
+                display: none;
+            }
+
+            .header-left {
+                flex-direction: column;
+                gap: 12px;
+                width: 100%;
+            }
+
+            .header h1 {
+                font-size: 22px;
+                text-align: center;
+                letter-spacing: 2px;
+            }
+
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            .nav-item {
+                font-size: 14px;
+                padding: 6px 14px;
+                border-radius: 20px;
+            }
+
+            .watermark {
+                width: 70px;
+                height: 70px;
+            }
+
+            .container {
+                padding: 0 12px;
+                margin: 25px auto;
+            }
+
+            .home-section {
+                padding: 20px 15px;
+                border-radius: 20px;
+            }
+
+            .home-section::before,
+            .home-section::after {
+                display: none;
+            }
+
+            .home-title {
+                font-size: 22px;
+                margin-bottom: 18px;
+            }
+
+            .home-content {
+                font-size: 15px;
+                line-height: 1.7;
+            }
+
+            .home-content p {
+                margin-bottom: 12px;
+                text-indent: 1em;
+            }
+
+            .home-content ul {
+                margin-left: 5px;
+                margin-bottom: 12px;
+            }
+
+            .home-content li {
+                margin-bottom: 8px;
+                padding-left: 25px;
+            }
+
+            .home-content li::before {
+                left: 0;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+                margin-top: 30px;
+            }
+
+            .feature-card {
+                padding: 15px;
+                border-radius: 18px;
+            }
+
+            .feature-icon {
+                font-size: 32px;
+                margin-bottom: 8px;
+            }
+
+            .feature-title {
+                font-size: 15px;
+                margin-bottom: 6px;
+            }
+
+            .feature-desc {
+                font-size: 12px;
+            }
+
+            .recommend-section {
+                margin-top: 35px;
+                padding-top: 25px;
+            }
+
+            .recommend-title {
+                font-size: 18px;
+                margin-bottom: 18px;
+            }
+
+            .recommend-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .recommend-card {
+                padding: 20px 15px;
+            }
+
+            .recommend-icon {
+                font-size: 45px;
+                margin-bottom: 12px;
+            }
+
+            .recommend-card h3 {
+                font-size: 17px;
+                margin-bottom: 8px;
+            }
+
+            .recommend-card p {
+                font-size: 13px;
+            }
+
+            .contact-section {
+                margin-top: 35px;
+                padding-top: 25px;
+                padding: 20px 15px;
+            }
+
+            .contact-title {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .contact-text {
+                font-size: 16px;
+                text-align: center;
+            }
+
+            .contact-phone {
+                justify-content: center;
+            }
+
+            .wechat-qrcode {
+                width: 100px;
+                height: 100px;
+            }
+
+            .subtitle {
+                font-size: 18px;
+                margin-bottom: 25px;
+            }
+
+            .game-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .game-card {
+                padding: 15px;
+                border-radius: 18px;
+            }
+
+            .game-icon {
+                width: 65px;
+                height: 65px;
+                font-size: 32px;
+                margin-bottom: 10px;
+            }
+
+            .game-card h3 {
+                font-size: 15px;
+                margin-bottom: 6px;
+            }
+
+            .game-card p {
+                font-size: 12px;
+                line-height: 1.4;
+            }
+
+            .game-iframe {
+                height: 450px;
+            }
+
+            .game-view-header {
+                padding: 15px 20px;
+            }
+
+            .game-view-title {
+                font-size: 18px;
+            }
+
+            .back-btn {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+
+            .chat-section {
+                border-radius: 20px;
+            }
+
+            .chat-header {
+                padding: 15px 20px;
+            }
+
+            .chat-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 22px;
+            }
+
+            .chat-title {
+                font-size: 17px;
+            }
+
+            .chat-messages {
+                height: 400px;
+                padding: 15px;
+            }
+
+            .message {
+                gap: 8px;
+                margin-bottom: 15px;
+            }
+
+            .message-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+
+            .message-text {
+                padding: 10px 14px;
+                font-size: 14px;
+                border-radius: 16px;
+            }
+
+            .chat-input-area {
+                padding: 12px 15px;
+                gap: 10px;
+            }
+
+            .chat-input {
+                padding: 10px 15px;
+                font-size: 14px;
+                min-height: 45px;
+            }
+
+            .send-btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+
+            .help-section {
+                padding: 20px 15px;
+                border-radius: 20px;
+            }
+
+            .help-title {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+
+            .help-content {
+                font-size: 15px;
+            }
+
+            .help-content h3 {
+                font-size: 18px;
+                margin: 20px 0 12px;
+            }
+
+            .help-content h4 {
+                font-size: 16px;
+                margin: 15px 0 10px;
+            }
+
+            .help-content p {
+                text-indent: 1em;
+                margin-bottom: 10px;
+            }
+
+            .help-content ul {
+                margin-left: 5px;
+            }
+
+            .help-content li {
+                padding-left: 25px;
+                margin-bottom: 8px;
+            }
+
+            .help-card {
+                padding: 15px;
+                border-radius: 15px;
+                margin: 15px 0;
+            }
+
+            .footer {
+                padding: 20px 15px;
+                font-size: 13px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+
+        /* 小屏手机适配 */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .nav-item {
+                font-size: 13px;
+                padding: 5px 12px;
+            }
+
+            .watermark {
+                width: 60px;
+                height: 60px;
+            }
+
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-iframe {
+                height: 380px;
+            }
+
+            .chat-messages {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <div class="header-left">
+                <h1>🏠 一章思维小屋</h1>
+                <div class="nav">
+                    <span 
+                        :class="['nav-item', { active: currentTab === 'home' && !selectedGame }]"
+                        @click="goHome"
+                    >
+                        🏠 首页
+                    </span>
+                    <span 
+                        :class="['nav-item', { active: currentTab === 'games' && !selectedGame }]"
+                        @click="goGames"
+                    >
+                        🎮 游戏
+                    </span>
+                    <span 
+                        :class="['nav-item', { active: currentTab === 'help' && !selectedGame }]"
+                        @click="goHelp"
+                    >
+                        ❓ 帮助
+                    </span>
+                    <span 
+                        :class="['nav-item', { active: currentTab === 'chat' && !selectedGame }]"
+                        @click="goChat"
+                    >
+                        🤖 小助手
+                    </span>
+                </div>
+            </div>
+            <img src="img/watermark.jpg" alt="Logo" class="watermark">
+        </div>
+
+        <div class="container">
+            <div v-if="currentTab === 'home' && !selectedGame">
+                <div class="home-section">
+                    <h2 class="home-title">
+                        <span>🎉</span> 欢迎来到一章思维小屋 <span>🎉</span>
+                    </h2>
+                    <div class="home-content">
+                        <p>
+                            🌈 这里是一个充满乐趣和智慧的奇妙世界！我们致力于通过有趣的游戏和互动体验，帮助小朋友们培养数学思维、逻辑推理和创造力。
+                        </p>
+                        <p>
+                            在一章思维小屋，你可以：
+                        </p>
+                        <ul>
+                            <li>🧮 通过数学游戏锻炼计算能力</li>
+                            <li>🧠 挑战逻辑谜题提升思维能力</li>
+                            <li>🎯 体验模拟经营培养财商意识</li>
+                            <li>✨ 在游戏中学习，在学习中成长</li>
+                        </ul>
+                        <p>
+                            让我们一起探索知识的海洋，开启智慧之旅吧！🚀
+                        </p>
+                    </div>
+                    
+                    <div class="features">
+                        <div class="feature-card">
+                            <div class="feature-icon">🎓</div>
+                            <div class="feature-title">寓教于乐</div>
+                            <div class="feature-desc">在游戏中学习知识，让学习变得有趣</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🧩</div>
+                            <div class="feature-title">思维训练</div>
+                            <div class="feature-desc">多种益智游戏，锻炼逻辑思维</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">💡</div>
+                            <div class="feature-title">创意培养</div>
+                            <div class="feature-desc">激发创造力和想象力</div>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">👨‍👩‍👧‍👦</div>
+                            <div class="feature-title">亲子互动</div>
+                            <div class="feature-desc">适合全家一起玩耍的游戏</div>
+                        </div>
+                    </div>
+
+                    <div class="recommend-section">
+                        <h3 class="recommend-title">
+                            <span>🔥</span> 热门推荐小游戏 <span>🔥</span>
+                        </h3>
+                        <div class="recommend-grid">
+                            <div 
+                                class="recommend-card"
+                                @click="selectGame({ name: '24点游戏', path: 'game/24点游戏.html', icon: '🧮' })"
+                            >
+                                <div class="recommend-icon">🧮</div>
+                                <h3>24点游戏</h3>
+                                <p>运用四则运算，挑战数学思维极限</p>
+                            </div>
+                            <div 
+                                class="recommend-card"
+                                @click="selectGame({ name: '数字炸弹', path: 'game/数字炸弹.html', icon: '💣' })"
+                            >
+                                <div class="recommend-icon">💣</div>
+                                <h3>数字炸弹</h3>
+                                <p>猜数字游戏，考验运气与策略</p>
+                            </div>
+                            <div 
+                                class="recommend-card"
+                                @click="selectGame({ name: '抽奖', path: 'game/抽奖.html', icon: '🎁' })"
+                            >
+                                <div class="recommend-icon">🎁</div>
+                                <h3>抽奖</h3>
+                                <p>幸运抽奖，惊喜不断</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-section">
+                        <h3 class="contact-title">
+                            <span>📞</span> 联系我们 <span>📞</span>
+                        </h3>
+                        <div class="contact-info">
+                            <div class="contact-text">
+                                <div><strong>👩‍🏫 张老师</strong></div>
+                                <div class="contact-phone">
+                                    <span>📱</span>
+                                    <span>电话：19972160503</span>
+                                </div>
+                            </div>
+                            <div class="contact-wechat">
+                                <img src="img/call.jpg" alt="微信二维码" class="wechat-qrcode">
+                                <div class="wechat-label">微信二维码</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'games' && !selectedGame">
+                <p class="subtitle">
+                    <span>🎮</span> 探索奇妙的思维世界 <span>🎮</span>
+                </p>
+                
+                <div class="game-grid">
+                    <div 
+                        v-for="game in games" 
+                        :key="game.name" 
+                        class="game-card"
+                        @click="selectGame(game)"
+                    >
+                        <div class="game-icon">{{ game.icon }}</div>
+                        <h3>{{ game.name }}</h3>
+                        <p>{{ game.desc }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="selectedGame">
+                <div class="game-view">
+                    <div class="game-view-header">
+                        <div class="game-view-title">
+                            {{ selectedGame.icon }} {{ selectedGame.name }}
+                        </div>
+                        <button class="back-btn" @click="closeGame">
+                            <span>←</span> 返回游戏列表
+                        </button>
+                    </div>
+                    <iframe 
+                        class="game-iframe" 
+                        :src="selectedGame.path" 
+                        :title="selectedGame.name"
+                    ></iframe>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'help' && !selectedGame">
+                <div class="help-section">
+                    <h2 class="help-title">
+                        <span>📖</span> 帮助文档 <span>📖</span>
+                    </h2>
+                    <div class="help-content">
+                        <h3><span>🎯</span> 欢迎使用一章思维小屋</h3>
+                        <p>一章思维小屋是一个专为小朋友们设计的在线学习平台，通过有趣的游戏和互动体验，帮助大家培养数学思维、逻辑推理和创造力。</p>
+                        
+                        <h3><span>🏠</span> 如何使用本平台</h3>
+                        <h4>1. 浏览首页</h4>
+                        <p>首页展示了我们平台的特色介绍和热门推荐游戏。你可以在这里了解我们的平台，并直接点击推荐的游戏开始体验。</p>
+                        
+                        <h4>2. 探索游戏</h4>
+                        <p>点击导航栏的「游戏」按钮，可以看到所有可用的小游戏。点击任意游戏卡片，游戏就会在页面内打开，无需跳转到其他网页。</p>
+                        
+                        <h4>3. 返回与切换</h4>
+                        <p>在游戏页面点击「返回游戏列表」按钮，可以回到游戏列表页面。你也可以随时点击导航栏的「首页」或「帮助」按钮切换到其他页面。</p>
+                        
+                        <div class="help-card">
+                            <h4>💡 小贴士</h4>
+                            <ul>
+                                <li>所有游戏都需要使用鼠标进行操作</li>
+                                <li>建议在家长的陪同下使用本平台</li>
+                                <li>合理安排游戏时间，保护视力哦！</li>
+                            </ul>
+                        </div>
+                        
+                        <h3><span>🎮</span> 游戏说明</h3>
+                        <h4>24点游戏</h4>
+                        <p>使用给出的四个数字，通过加减乘除四则运算，使结果等于24。锻炼你的数学计算能力！</p>
+                        
+                        <h4>数独</h4>
+                        <p>在9x9的格子中填入1-9的数字，使每行、每列和每个3x3宫格内的数字都不重复。</p>
+                        
+                        <h4>数字炸弹</h4>
+                        <p>系统随机生成一个数字，玩家通过猜测来找出这个数字。每次猜测后系统会提示"大了"或"小了"。</p>
+                        
+                        <h4>对对碰</h4>
+                        <p>翻开卡片，找到相同图案的配对。考验你的记忆力！</p>
+                        
+                        <h4>迷宫</h4>
+                        <p>帮助角色找到走出迷宫的路径，培养方向感和空间思维能力。</p>
+                        
+                        <h4>抽奖</h4>
+                        <p>点击抽奖按钮，看看你能获得什么惊喜奖品！</p>
+                        
+                        <div class="help-card">
+                            <h4>📞 联系我们</h4>
+                            <p>如果在使用过程中有任何问题或建议，欢迎联系我们！</p>
+                            <p>邮箱：842815085@qq.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentTab === 'chat' && !selectedGame">
+                <div class="chat-section">
+                    <div class="chat-header">
+                        <div class="chat-avatar">🤖</div>
+                        <div class="chat-title">一章思维小屋小助手</div>
+                    </div>
+                    <div class="chat-messages">
+                        <div 
+                            v-for="(msg, index) in chatMessages" 
+                            :key="index"
+                            :class="['message', `message-${msg.type}`]"
+                        >
+                            <div class="message-avatar">
+                                {{ msg.type === 'bot' ? '🤖' : '👤' }}
+                            </div>
+                            <div class="message-content">
+                                <div class="message-text">{{ msg.text }}</div>
+                                <div class="message-time">{{ msg.time }}</div>
+                            </div>
+                        </div>
+                        <div v-if="isLoading" class="message message-bot">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <div class="typing-indicator">
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                    <span class="typing-dot"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <textarea 
+                            v-model="chatInput"
+                            class="chat-input"
+                            placeholder="输入你的问题..."
+                            @keydown.enter.exact.prevent="sendMessage"
+                        ></textarea>
+                        <button 
+                            class="send-btn" 
+                            :disabled="!chatInput.trim() || isLoading"
+                            @click="sendMessage"
+                        >
+                            <span>➤</span> 发送
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span>🌈</span>
+            <span>一章思维小屋 - 让学习充满乐趣</span>
+            <span>🌈</span>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                currentTab: 'home',
+                selectedGame: null,
+                chatMessages: [],
+                chatInput: '',
+                isLoading: false,
+                games: [
+                    { name: '24点游戏', path: 'game/24点游戏.html', icon: '🧮', desc: '运用四则运算，挑战数学思维极限' },
+                    { name: '数独', path: 'game/数独.html', icon: '🔢', desc: '经典数字谜题，锻炼逻辑推理能力' },
+                    { name: '数字炸弹', path: 'game/数字炸弹.html', icon: '💣', desc: '猜数字游戏，考验运气与策略' },
+                    { name: '对对碰', path: 'game/对对碰.html', icon: '🎯', desc: '趣味配对游戏，训练记忆力' },
+                    { name: '迷宫', path: 'game/迷宫.html', icon: '🏰', desc: '挑战迷宫探险，培养方向感' },
+                    { name: '抽奖', path: 'game/抽奖.html', icon: '🎁', desc: '幸运抽奖，惊喜不断' },
+                    { name: '拍卖', path: 'game/拍卖.html', icon: '🏷️', desc: '模拟拍卖，体验竞价乐趣' },
+                    { name: '财富大亨', path: 'game/财富大亨.html', icon: '💰', desc: '经营模拟，成为商业巨头' },
+                    { name: '银行理财', path: 'game/银行理财.html', icon: '🏦', desc: '学习理财知识，培养财商' },
+                    { name: '农场', path: 'game/农场.html', icon: '🌾', desc: '经营农场，体验田园生活' },
+                    { name: '农场游戏', path: 'game/farm_game.html', icon: '🐑', desc: '趣味农场经营模拟' },
+                    { name: '马卡龙制作工坊', path: 'game/马卡龙制作工坊.html', icon: '🍪', desc: '制作美味甜点，创意无限' },
+                    { name: '商店', path: 'game/商店2.html', icon: '🛒', desc: '购物模拟，学习消费知识' },
+                    { name: '商店', path: 'game/2025_10_11商店.html', icon: '🏪', desc: '趣味购物体验' },
+                    { name: '市场', path: 'game/市场.html', icon: '🛍️', desc: '模拟市场交易' },
+                    { name: '函数', path: 'game/函数.html', icon: '📈', desc: '探索数学函数的奥秘' },
+                    { name: '探索数学的奥秘', path: 'game/探索数学的奥秘.html', icon: '🔬', desc: '趣味数学知识探索' },
+                    { name: '数字争夺战', path: 'game/数字争夺战.html', icon: '⚖️', desc: '数字策略对战游戏' },
+                    { name: '权重分配', path: 'game/权重分配.html', icon: '⚖️', desc: '学习资源分配策略' },
+                    { name: '算法优化', path: 'game/算法优化.html', icon: '⚡', desc: '学习算法思维' },
+                    { name: '救援物资分配', path: 'game/救援物资分配.html', icon: '🚑', desc: '学习资源调度与分配' },
+                    { name: '新年红包', path: 'game/新年红包.html', icon: '🧧', desc: '节日红包互动游戏' }
+                ]
+            },
+            methods: {
+                selectGame(game) {
+                    this.selectedGame = game;
+                },
+                closeGame() {
+                    this.selectedGame = null;
+                },
+                goHome() {
+                    this.currentTab = 'home';
+                    this.selectedGame = null;
+                },
+                goGames() {
+                    this.currentTab = 'games';
+                    this.selectedGame = null;
+                },
+                goHelp() {
+                    this.currentTab = 'help';
+                    this.selectedGame = null;
+                },
+                goChat() {
+                    this.currentTab = 'chat';
+                    this.selectedGame = null;
+                    if (this.chatMessages.length === 0) {
+                        this.chatMessages.push({
+                            type: 'bot',
+                            text: '你好！我是一章思维小屋的小助手，有什么我可以帮助你的吗？😊',
+                            time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                        });
+                    }
+                },
+                async sendMessage() {
+                    const message = this.chatInput.trim();
+                    if (!message || this.isLoading) return;
+
+                    this.chatMessages.push({
+                        type: 'user',
+                        text: message,
+                        time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                    });
+
+                    this.chatInput = '';
+                    this.isLoading = true;
+
+                    try {
+                        const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer sk-853ca5bcf6104e78bbc34c3c6c577556'
+                            },
+                            body: JSON.stringify({
+                                model: 'deepseek-chat',
+                                messages: [
+                                    {
+                                        role: 'system',
+                                        content: '你是一章思维小屋的小助手，专门帮助小朋友们解答问题，推荐好玩的游戏。请用友好、亲切、适合小朋友的语言回答。'
+                                    },
+                                    ...this.chatMessages.map(msg => ({
+                                        role: msg.type === 'user' ? 'user' : 'assistant',
+                                        content: msg.text
+                                    }))
+                                ],
+                                temperature: 0.7
+                            })
+                        });
+
+                        const data = await response.json();
+                        
+                        if (data.choices && data.choices[0] && data.choices[0].message) {
+                            this.chatMessages.push({
+                                type: 'bot',
+                                text: data.choices[0].message.content,
+                                time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                            });
+                        } else {
+                            this.chatMessages.push({
+                                type: 'bot',
+                                text: '抱歉，我暂时无法回答这个问题。😔',
+                                time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                            });
+                        }
+                    } catch (error) {
+                        console.error('API Error:', error);
+                        this.chatMessages.push({
+                            type: 'bot',
+                            text: '网络有点问题，我暂时无法回答。请稍后再试！�',
+                            time: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+                        });
+                    } finally {
+                        this.isLoading = false;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

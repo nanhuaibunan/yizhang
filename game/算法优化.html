@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI数学模型设计师：复杂数量关系挑战</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #0a192f;
+            color: #e6f1ff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #112240 0%, #0a192f 100%);
+            border-radius: 24px;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        header {
+            background: rgba(17, 34, 64, 0.9);
+            padding: 30px 40px;
+            text-align: center;
+            border-bottom: 2px solid rgba(100, 255, 218, 0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #64ffda 0%, #4fc3f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 5px 15px rgba(100, 255, 218, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            color: #8892b0;
+        }
+        
+        .complexity-indicator {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 20px;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+        }
+        
+        .main-game-area {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 0;
+            min-height: 800px;
+        }
+        
+        .left-panel {
+            padding: 40px;
+            border-right: 2px solid rgba(100, 255, 218, 0.1);
+            background: rgba(10, 25, 47, 0.7);
+        }
+        
+        .right-panel {
+            padding: 40px;
+            background: rgba(17, 34, 64, 0.7);
+        }
+        
+        .panel-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #64ffda;
+            display: flex;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(100, 255, 218, 0.2);
+        }
+        
+        .panel-title i {
+            margin-right: 15px;
+        }
+        
+        .problem-container {
+            background: rgba(23, 42, 76, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .problem-container:hover {
+            border-color: rgba(100, 255, 218, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .problem-title {
+            font-size: 1.6rem;
+            color: #64ffda;
+            font-weight: 600;
+        }
+        
+        .problem-difficulty {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .difficulty-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #8892b0;
+        }
+        
+        .difficulty-dot.active {
+            background-color: #64ffda;
+        }
+        
+        .problem-text {
+            font-size: 1.5rem;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            color: #ccd6f6;
+        }
+        
+        .problem-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .data-item {
+            background: rgba(10, 25, 47, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        .data-label {
+            font-size: 1rem;
+            color: #8892b0;
+            margin-bottom: 8px;
+        }
+        
+        .data-value {
+            font-size: 1.8rem;
+            color: #64ffda;
+            font-weight: bold;
+        }
+        
+        .sub-problems {
+            margin-top: 30px;
+        }
+        
+        .sub-problem {
+            background: rgba(10, 25, 47, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4fc3f7;
+        }
+        
+        .sub-problem-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+        }
+        
+        .modeling-interface {
+            margin-top: 40px;
+        }
+        
+        .modeling-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .model-tool {
+            padding: 15px 25px;
+            background: rgba(23, 42, 76, 0.8);
+            border: 2px solid rgba(100, 255, 218, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #ccd6f6;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .model-tool i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .model-tool:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-color: #64ffda;
+            transform: translateY(-3px);
+        }
+        
+        .model-tool.active {
+            background: rgba(100, 255, 218, 0.15);
+            border-color: #64ffda;
+            color: #64ffda;
+            box-shadow: 0 5px 15px rgba(100, 255, 218, 0.2);
+        }
+        
+        .model-building-area {
+            background: rgba(10, 25, 47, 0.8);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-height: 200px;
+            border: 2px dashed rgba(100, 255, 218, 0.2);
+        }
+        
+        .model-expression {
+            font-size: 2.2rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #64ffda;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .model-steps {
+            margin-top: 25px;
+        }
+        
+        .model-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(17, 34, 64, 0.6);
+            border-radius: 10px;
+        }
+        
+        .step-number {
+            width: 36px;
+            height: 36px;
+            background: #64ffda;
+            color: #0a192f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex-grow: 1;
+        }
+        
+        .validation-area {
+            margin-top: 40px;
+        }
+        
+        .validation-tools {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .validation-tool {
+            background: rgba(23, 42, 76, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .validation-tool:hover {
+            border-color: rgba(100, 255, 218, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        .tool-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #64ffda;
+            display: flex;
+            align-items: center;
+        }
+        
+        .tool-title i {
+            margin-right: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #8892b0;
+        }
+        
+        .model-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(10, 25, 47, 0.8);
+            border: 2px solid rgba(100, 255, 218, 0.2);
+            border-radius: 10px;
+            color: #64ffda;
+            font-size: 1.4rem;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .model-input:focus {
+            outline: none;
+            border-color: #64ffda;
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .action-btn {
+            padding: 18px 35px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        
+        .action-btn i {
+            margin-right: 12px;
+        }
+        
+        .validate-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+        }
+        
+        .validate-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .hint-btn {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            color: white;
+        }
+        
+        .hint-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 152, 0, 0.3);
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #2196F3 0%, #0D47A1 100%);
+            color: white;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+        }
+        
+        .ai-feedback {
+            background: rgba(23, 42, 76, 0.9);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 40px;
+            border: 2px solid rgba(100, 255, 218, 0.2);
+            display: none;
+        }
+        
+        .ai-feedback.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .ai-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #64ffda 0%, #4fc3f7 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .feedback-content {
+            font-size: 1.3rem;
+            line-height: 1.6;
+        }
+        
+        .feedback-content.correct {
+            color: #4CAF50;
+        }
+        
+        .feedback-content.incorrect {
+            color: #f44336;
+        }
+        
+        .strategy-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .strategy-option {
+            background: rgba(23, 42, 76, 0.7);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .strategy-option:hover {
+            border-color: rgba(100, 255, 218, 0.3);
+            transform: translateY(-5px);
+            background: rgba(23, 42, 76, 0.9);
+        }
+        
+        .strategy-option.selected {
+            border-color: #64ffda;
+            background: rgba(100, 255, 218, 0.1);
+        }
+        
+        .strategy-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #64ffda;
+        }
+        
+        .progress-container {
+            margin-top: 40px;
+            background: rgba(23, 42, 76, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        .progress-title {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #64ffda;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(10, 25, 47, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #64ffda 0%, #4fc3f7 100%);
+            border-radius: 10px;
+            width: 30%;
+            transition: width 0.8s ease;
+        }
+        
+        .concepts-mastered {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .concept-badge {
+            background: rgba(100, 255, 218, 0.1);
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            display: flex;
+            align-items: center;
+        }
+        
+        .concept-badge i {
+            margin-right: 10px;
+            color: #64ffda;
+        }
+        
+        .ai-learning-panel {
+            margin-top: 40px;
+            background: rgba(23, 42, 76, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+        }
+        
+        .ai-learning-title {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #64ffda;
+        }
+        
+        .ai-learning-content {
+            display: flex;
+            align-items: center;
+        }
+        
+        .ai-stats {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .ai-stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #64ffda;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #8892b0;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .left-panel {
+                border-right: none;
+                border-bottom: 2px solid rgba(100, 255, 218, 0.1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .problem-text {
+                font-size: 1.3rem;
+            }
+            
+            .validation-tools {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .strategy-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-robot"></i> AI数学模型设计师</h1>
+                <div class="subtitle">解决复杂数量关系问题，设计最优算数模型，训练AI解决现实世界挑战</div>
+                <div class="complexity-indicator">当前难度：高级建模师 | 策略模式：深度推理</div>
+            </div>
+        </header>
+        
+        <div class="main-game-area">
+            <div class="left-panel">
+                <div class="panel-title">
+                    <i class="fas fa-project-diagram"></i> 复杂问题分析
+                </div>
+                
+                <div class="problem-container">
+                    <div class="problem-header">
+                        <div class="problem-title">问题 #3: AI工厂生产优化</div>
+                        <div class="problem-difficulty">
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot active"></div>
+                            <div class="difficulty-dot"></div>
+                            <div class="difficulty-dot"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="problem-text">
+                        AI工厂生产两种机器人：Alpha型机器人需要3个处理器和2个摄像头，Beta型机器人需要2个处理器和4个摄像头。工厂每天有240个处理器和320个摄像头可用。
+                        Alpha型机器人利润为1500元，Beta型机器人利润为1800元。为了保持生产线平衡，Alpha型机器人产量不能超过Beta型机器人的1.5倍。
+                        请问工厂每天应生产多少台Alpha型和Beta型机器人，才能获得最大利润？
+                    </div>
+                    
+                    <div class="problem-data">
+                        <div class="data-item">
+                            <div class="data-label">处理器总量</div>
+                            <div class="data-value">240个</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">摄像头总量</div>
+                            <div class="data-value">320个</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Alpha机器人利润</div>
+                            <div class="data-value">1500元</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Beta机器人利润</div>
+                            <div class="data-value">1800元</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sub-problems">
+                        <div class="sub-problem">
+                            <div class="sub-problem-title">子问题 A: 资源约束条件</div>
+                            <div>根据处理器和摄像头的限制，建立两个不等式模型。</div>
+                        </div>
+                        <div class="sub-problem">
+                            <div class="sub-problem-title">子问题 B: 生产比例约束</div>
+                            <div>根据生产线平衡要求，建立Alpha和Beta产量比例的不等式。</div>
+                        </div>
+                        <div class="sub-problem">
+                            <div class="sub-problem-title">子问题 C: 利润最大化模型</div>
+                            <div>在满足所有约束条件下，建立利润最大化的目标函数。</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="strategy-options">
+                    <div class="strategy-option selected" id="strategy1">
+                        <div class="strategy-title"><i class="fas fa-calculator"></i> 代数方程组法</div>
+                        <div>使用代数方法建立方程组，通过代入法求解最优值。</div>
+                    </div>
+                    <div class="strategy-option" id="strategy2">
+                        <div class="strategy-title"><i class="fas fa-chart-line"></i> 图形解法</div>
+                        <div>在坐标系中画出约束条件，找到可行域顶点计算利润。</div>
+                    </div>
+                    <div class="strategy-option" id="strategy3">
+                        <div class="strategy-title"><i class="fas fa-balance-scale"></i> 试值优化法</div>
+                        <div>通过系统试值，在边界条件附近寻找最优解。</div>
+                    </div>
+                </div>
+                
+                <div class="ai-learning-panel">
+                    <div class="ai-learning-title"><i class="fas fa-brain"></i> AI学习系统状态</div>
+                    <div class="ai-learning-content">
+                        <div class="ai-stats">
+                            <div class="ai-stat">
+                                <div class="stat-value" id="aiAccuracy">87%</div>
+                                <div class="stat-label">模型准确率</div>
+                            </div>
+                            <div class="ai-stat">
+                                <div class="stat-value" id="aiEfficiency">92%</div>
+                                <div class="stat-label">解决效率</div>
+                            </div>
+                            <div class="ai-stat">
+                                <div class="stat-value" id="aiLearning">3</div>
+                                <div class="stat-label">学习等级</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="panel-title">
+                    <i class="fas fa-cogs"></i> 数学模型构建
+                </div>
+                
+                <div class="modeling-interface">
+                    <div class="modeling-tools">
+                        <div class="model-tool active" id="tool-inequality">
+                            <i class="fas fa-less-than-equal"></i> 不等式模型
+                        </div>
+                        <div class="model-tool" id="tool-equation">
+                            <i class="fas fa-equals"></i> 方程模型
+                        </div>
+                        <div class="model-tool" id="tool-function">
+                            <i class="fas fa-superscript"></i> 函数模型
+                        </div>
+                        <div class="model-tool" id="tool-optimization">
+                            <i class="fas fa-chart-bar"></i> 最优化模型
+                        </div>
+                    </div>
+                    
+                    <div class="model-building-area">
+                        <div class="model-expression" id="modelExpression">
+                            3A + 2B ≤ 240<br>2A + 4B ≤ 320<br>A ≤ 1.5B<br>P = 1500A + 1800B
+                        </div>
+                        
+                        <div class="model-steps">
+                            <div class="model-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <strong>处理器约束:</strong> 每台Alpha需要3个处理器，每台Beta需要2个处理器，总处理器数 ≤ 240
+                                </div>
+                            </div>
+                            <div class="model-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <strong>摄像头约束:</strong> 每台Alpha需要2个摄像头，每台Beta需要4个摄像头，总摄像头数 ≤ 320
+                                </div>
+                            </div>
+                            <div class="model-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <strong>生产比例约束:</strong> Alpha产量 ≤ 1.5 × Beta产量
+                                </div>
+                            </div>
+                            <div class="model-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <strong>利润函数:</strong> 总利润 = 1500 × Alpha数量 + 1800 × Beta数量
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="validation-area">
+                    <div class="validation-tools">
+                        <div class="validation-tool">
+                            <div class="tool-title">
+                                <i class="fas fa-check-circle"></i> 模型验证
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label">输入Alpha机器人数量 (A):</div>
+                                <input type="number" class="model-input" id="alphaInput" placeholder="例如: 40" min="0" value="40">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label">输入Beta机器人数量 (B):</div>
+                                <input type="number" class="model-input" id="betaInput" placeholder="例如: 60" min="0" value="60">
+                            </div>
+                        </div>
+                        
+                        <div class="validation-tool">
+                            <div class="tool-title">
+                                <i class="fas fa-calculator"></i> 计算结果
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label">处理器使用量:</div>
+                                <input type="text" class="model-input" id="processorUsage" readonly value="3×40 + 2×60 = 240">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label">摄像头使用量:</div>
+                                <input type="text" class="model-input" id="cameraUsage" readonly value="2×40 + 4×60 = 320">
+                            </div>
+                            <div class="input-group">
+                                <div class="input-label">预计总利润:</div>
+                                <input type="text" class="model-input" id="profitResult" readonly value="1500×40 + 1800×60 = 168,000元">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn validate-btn" id="validateBtn">
+                            <i class="fas fa-check-double"></i> 验证模型
+                        </button>
+                        <button class="action-btn hint-btn" id="hintBtn">
+                            <i class="fas fa-lightbulb"></i> 获取提示
+                        </button>
+                        <button class="action-btn next-btn" id="nextBtn">
+                            <i class="fas fa-forward"></i> 提交解决方案
+                        </button>
+                    </div>
+                    
+                    <div class="ai-feedback" id="aiFeedback">
+                        <div class="feedback-header">
+                            <div class="ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div>
+                                <h3>AI模型分析师</h3>
+                                <div>分析你的解决方案...</div>
+                            </div>
+                        </div>
+                        <div class="feedback-content" id="feedbackContent">
+                            你的模型基本正确，约束条件已考虑全面。但请注意检查生产比例约束条件是否完全满足。尝试调整Alpha和Beta的数量组合，寻找可能更高的利润点。
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-title">学习进度与掌握概念</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 65%;"></div>
+                    </div>
+                    <div class="concepts-mastered">
+                        <div class="concept-badge">
+                            <i class="fas fa-check"></i> 线性不等式
+                        </div>
+                        <div class="concept-badge">
+                            <i class="fas fa-check"></i> 方程组求解
+                        </div>
+                        <div class="concept-badge">
+                            <i class="fas fa-check"></i> 函数建模
+                        </div>
+                        <div class="concept-badge">
+                            <i class="fas fa-spinner"></i> 最优化问题
+                        </div>
+                        <div class="concept-badge">
+                            <i class="fas fa-spinner"></i> 约束条件
+                        </div>
+                        <div class="concept-badge">
+                            <i class="fas fa-times"></i> 多变量分析
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 复杂问题数据
+        const complexProblems = [
+            {
+                id: 1,
+                title: "运输网络优化",
+                difficulty: 3,
+                text: "AI物流公司有3个仓库(W1,W2,W3)和4个配送中心(D1,D2,D3,D4)。每个仓库到配送中心的运输成本不同，仓库供应量和配送中心需求量已知。请设计最低成本运输方案。",
+                data: [
+                    { label: "W1供应量", value: "200单位" },
+                    { label: "W2供应量", value: "300单位" },
+                    { label: "W3供应量", value: "250单位" },
+                    { label: "D1需求量", value: "150单位" },
+                    { label: "D2需求量", value: "200单位" },
+                    { label: "D3需求量", value: "180单位" },
+                    { label: "D4需求量", value: "220单位" }
+                ],
+                subProblems: [
+                    { title: "供应约束", text: "每个仓库的运出量不能超过其供应量" },
+                    { title: "需求约束", text: "每个配送中心的运入量必须满足其需求量" },
+                    { title: "成本最小化", text: "总运输成本 = 各路线运输量 × 单位成本" }
+                ]
+            },
+            {
+                id: 2,
+                title: "资源分配问题",
+                difficulty: 4,
+                text: "AI研究所有4个项目需要分配研究人员和计算资源。每个项目有不同的资源需求和预期价值。总共有50名研究人员和8000小时计算时间可用。请设计最优资源分配方案。",
+                data: [
+                    { label: "研究人员总数", value: "50人" },
+                    { label: "计算总时间", value: "8000小时" },
+                    { label: "项目数量", value: "4个" },
+                    { label: "决策变量", value: "x₁,x₂,x₃,x₄" }
+                ],
+                subProblems: [
+                    { title: "人力约束", text: "所有项目研究人员总和 ≤ 50" },
+                    { title: "计算约束", text: "所有项目计算时间总和 ≤ 8000" },
+                    { title: "价值最大化", text: "最大化总价值 = 各项目价值之和" }
+                ]
+            },
+            {
+                id: 3,
+                title: "AI工厂生产优化",
+                difficulty: 3,
+                text: "AI工厂生产两种机器人：Alpha型机器人需要3个处理器和2个摄像头，Beta型机器人需要2个处理器和4个摄像头。工厂每天有240个处理器和320个摄像头可用。Alpha型机器人利润为1500元，Beta型机器人利润为1800元。为了保持生产线平衡，Alpha型机器人产量不能超过Beta型机器人的1.5倍。请问工厂每天应生产多少台Alpha型和Beta型机器人，才能获得最大利润？",
+                data: [
+                    { label: "处理器总量", value: "240个" },
+                    { label: "摄像头总量", value: "320个" },
+                    { label: "Alpha机器人利润", value: "1500元" },
+                    { label: "Beta机器人利润", value: "1800元" }
+                ],
+                subProblems: [
+                    { title: "资源约束条件", text: "根据处理器和摄像头的限制，建立两个不等式模型" },
+                    { title: "生产比例约束", text: "根据生产线平衡要求，建立Alpha和Beta产量比例的不等式" },
+                    { title: "利润最大化模型", text: "在满足所有约束条件下，建立利润最大化的目标函数" }
+                ],
+                solution: {
+                    optimalAlpha: 40,
+                    optimalBeta: 60,
+                    maxProfit: 168000
+                }
+            }
+        ];
+
+        // 游戏状态
+        let currentProblemIndex = 2; // 从第三个问题开始
+        let currentStrategy = 'strategy1';
+        let aiAccuracy = 87;
+        let aiEfficiency = 92;
+        let aiLearningLevel = 3;
+        let progressPercentage = 65;
+        let validationAttempts = 0;
+
+        // DOM元素
+        const problemTitleElement = document.querySelector('.problem-title');
+        const problemTextElement = document.querySelector('.problem-text');
+        const problemDataContainer = document.querySelector('.problem-data');
+        const subProblemsContainer = document.querySelector('.sub-problems');
+        const modelExpressionElement = document.getElementById('modelExpression');
+        const alphaInputElement = document.getElementById('alphaInput');
+        const betaInputElement = document.getElementById('betaInput');
+        const processorUsageElement = document.getElementById('processorUsage');
+        const cameraUsageElement = document.getElementById('cameraUsage');
+        const profitResultElement = document.getElementById('profitResult');
+        const aiFeedbackElement = document.getElementById('aiFeedback');
+        const feedbackContentElement = document.getElementById('feedbackContent');
+        const progressFillElement = document.getElementById('progressFill');
+        const strategyOptions = document.querySelectorAll('.strategy-option');
+        const modelTools = document.querySelectorAll('.model-tool');
+        const validateBtn = document.getElementById('validateBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const aiAccuracyElement = document.getElementById('aiAccuracy');
+        const aiEfficiencyElement = document.getElementById('aiEfficiency');
+        const aiLearningElement = document.getElementById('aiLearning');
+
+        // 初始化游戏
+        function initGame() {
+            loadProblem(currentProblemIndex);
+            updateAIStats();
+            updateProgress();
+            
+            // 添加事件监听器
+            validateBtn.addEventListener('click', validateSolution);
+            hintBtn.addEventListener('click', provideHint);
+            nextBtn.addEventListener('click', submitSolution);
+            
+            // 策略选择
+            strategyOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    strategyOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    currentStrategy = this.id;
+                    updateModelBasedOnStrategy();
+                });
+            });
+            
+            // 模型工具选择
+            modelTools.forEach(tool => {
+                tool.addEventListener('click', function() {
+                    modelTools.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    updateModelDisplay();
+                });
+            });
+            
+            // 输入变化时更新计算结果
+            alphaInputElement.addEventListener('input', updateCalculations);
+            betaInputElement.addEventListener('input', updateCalculations);
+            
+            // 初始计算
+            updateCalculations();
+        }
+
+        // 加载问题
+        function loadProblem(index) {
+            const problem = complexProblems[index];
+            
+            problemTitleElement.textContent = `问题 #${problem.id}: ${problem.title}`;
+            problemTextElement.textContent = problem.text;
+            
+            // 更新难度指示器
+            updateDifficultyIndicator(problem.difficulty);
+            
+            // 更新数据项
+            problemDataContainer.innerHTML = '';
+            problem.data.forEach(item => {
+                const dataItem = document.createElement('div');
+                dataItem.className = 'data-item';
+                dataItem.innerHTML = `
+                    <div class="data-label">${item.label}</div>
+                    <div class="data-value">${item.value}</div>
+                `;
+                problemDataContainer.appendChild(dataItem);
+            });
+            
+            // 更新子问题
+            subProblemsContainer.innerHTML = '';
+            problem.subProblems.forEach((subProb, i) => {
+                const subProblem = document.createElement('div');
+                subProblem.className = 'sub-problem';
+                subProblem.innerHTML = `
+                    <div class="sub-problem-title">子问题 ${String.fromCharCode(65 + i)}: ${subProb.title}</div>
+                    <div>${subProb.text}</div>
+                `;
+                subProblemsContainer.appendChild(subProblem);
+            });
+        }
+
+        // 更新难度指示器
+        function updateDifficultyIndicator(difficulty) {
+            const dots = document.querySelectorAll('.difficulty-dot');
+            dots.forEach((dot, index) => {
+                if (index < difficulty) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        // 基于策略更新模型
+        function updateModelBasedOnStrategy() {
+            const alpha = parseInt(alphaInputElement.value) || 0;
+            const beta = parseInt(betaInputElement.value) || 0;
+            
+            let modelExpression = '';
+            
+            switch(currentStrategy) {
+                case 'strategy1':
+                    modelExpression = `3A + 2B ≤ 240<br>2A + 4B ≤ 320<br>A ≤ 1.5B<br>P = 1500A + 1800B`;
+                    break;
+                case 'strategy2':
+                    modelExpression = `在坐标系中:<br>• 3x + 2y = 240 (红线)<br>• 2x + 4y = 320 (蓝线)<br>• y ≥ 2/3x (绿线)<br>• P = 1500x + 1800y`;
+                    break;
+                case 'strategy3':
+                    modelExpression = `边界点分析:<br>• (0,0): P = 0<br>• (80,0): P = 120,000<br>• (0,80): P = 144,000<br>• (40,60): P = 168,000<br>• (48,48): P = 158,400`;
+                    break;
+            }
+            
+            modelExpressionElement.innerHTML = modelExpression;
+        }
+
+        // 更新模型显示
+        function updateModelDisplay() {
+            // 根据选择的工具更新模型显示
+            updateModelBasedOnStrategy();
+        }
+
+        // 更新计算结果
+        function updateCalculations() {
+            const alpha = parseInt(alphaInputElement.value) || 0;
+            const beta = parseInt(betaInputElement.value) || 0;
+            
+            const processorUsage = 3 * alpha + 2 * beta;
+            const cameraUsage = 2 * alpha + 4 * beta;
+            const profit = 1500 * alpha + 1800 * beta;
+            
+            processorUsageElement.value = `3×${alpha} + 2×${beta} = ${processorUsage}`;
+            cameraUsageElement.value = `2×${alpha} + 4×${beta} = ${cameraUsage}`;
+            profitResultElement.value = `1500×${alpha} + 1800×${beta} = ${profit.toLocaleString()}元`;
+            
+            // 根据使用量改变颜色提示
+            processorUsageElement.style.color = processorUsage > 240 ? '#f44336' : '#64ffda';
+            cameraUsageElement.style.color = cameraUsage > 320 ? '#f44336' : '#64ffda';
+        }
+
+        // 验证解决方案
+        function validateSolution() {
+            validationAttempts++;
+            const alpha = parseInt(alphaInputElement.value) || 0;
+            const beta = parseInt(betaInputElement.value) || 0;
+            const processorUsage = 3 * alpha + 2 * beta;
+            const cameraUsage = 2 * alpha + 4 * beta;
+            const profit = 1500 * alpha + 1800 * beta;
+            
+            const problem = complexProblems[currentProblemIndex];
+            const optimalAlpha = problem.solution.optimalAlpha;
+            const optimalBeta = problem.solution.optimalBeta;
+            const maxProfit = problem.solution.maxProfit;
+            
+            // 检查约束条件
+            const processorValid = processorUsage <= 240;
+            const cameraValid = cameraUsage <= 320;
+            const ratioValid = alpha <= 1.5 * beta;
+            const nonNegative = alpha >= 0 && beta >= 0;
+            
+            let feedback = '';
+            let isOptimal = false;
+            
+            if (!processorValid || !cameraValid || !ratioValid || !nonNegative) {
+                feedback = '❌ 你的方案违反了某些约束条件：';
+                if (!processorValid) feedback += '<br>• 处理器使用量超过240个';
+                if (!cameraValid) feedback += '<br>• 摄像头使用量超过320个';
+                if (!ratioValid) feedback += '<br>• Alpha产量超过了Beta产量的1.5倍';
+                if (!nonNegative) feedback += '<br>• 产量不能为负数';
+                feedback += '<br><br>请调整你的方案以满足所有约束条件。';
+                
+                aiAccuracy = Math.max(60, aiAccuracy - 3);
+            } else {
+                // 计算与最优解的差距
+                const profitDiff = Math.abs(profit - maxProfit);
+                const profitPercentage = (profit / maxProfit) * 100;
+                
+                if (profitPercentage >= 95) {
+                    feedback = '✅ 优秀！你的方案接近最优解：';
+                    isOptimal = true;
+                    aiAccuracy = Math.min(100, aiAccuracy + 5);
+                    aiEfficiency = Math.min(100, aiEfficiency + 3);
+                    progressPercentage = Math.min(100, progressPercentage + 8);
+                } else if (profitPercentage >= 80) {
+                    feedback = '⚠️ 不错，但还有优化空间：';
+                    aiAccuracy = Math.min(100, aiAccuracy + 2);
+                    aiEfficiency = Math.min(100, aiEfficiency + 1);
+                    progressPercentage = Math.min(100, progressPercentage + 3);
+                } else {
+                    feedback = '⚠️ 你的方案可行但不是最优：';
+                    aiAccuracy = Math.max(70, aiAccuracy - 1);
+                    progressPercentage = Math.min(100, progressPercentage + 1);
+                }
+                
+                feedback += `<br>• 你的利润：${profit.toLocaleString()}元`;
+                feedback += `<br>• 最大可能利润：${maxProfit.toLocaleString()}元`;
+                feedback += `<br>• 效率：${profitPercentage.toFixed(1)}%`;
+                
+                if (!isOptimal) {
+                    feedback += `<br><br>建议：尝试Alpha=${optimalAlpha}, Beta=${optimalBeta}的组合，利润可达${maxProfit.toLocaleString()}元`;
+                } else {
+                    feedback += `<br><br>🎉 恭喜！你找到了最优生产方案！`;
+                }
+            }
+            
+            // 更新AI学习等级
+            if (validationAttempts % 3 === 0 && aiAccuracy > 85) {
+                aiLearningLevel++;
+            }
+            
+            // 显示反馈
+            feedbackContentElement.innerHTML = feedback;
+            aiFeedbackElement.classList.add('active');
+            
+            // 更新UI
+            updateAIStats();
+            updateProgress();
+            
+            // 自动滚动到反馈区域
+            aiFeedbackElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 提供提示
+        function provideHint() {
+            const hints = [
+                "💡 提示1: 先关注最紧张的资源约束。计算如果只生产一种机器人，每种资源能生产多少台。",
+                "💡 提示2: 将不等式约束转换为等式，找到边界点。例如：3A + 2B = 240 和 2A + 4B = 320。",
+                "💡 提示3: 线性规划的最优解通常出现在约束线的交点处。计算所有交点的利润值。",
+                "💡 提示4: 检查这些交点：A=0,B=0; A=80,B=0; A=0,B=80; 以及两条约束线的交点。",
+                "💡 提示5: 不要忘记比例约束 A ≤ 1.5B。这个约束可能会排除一些交点。"
+            ];
+            
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            
+            feedbackContentElement.innerHTML = randomHint;
+            aiFeedbackElement.classList.add('active');
+            aiFeedbackElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            // 使用提示会略微降低效率评分
+            aiEfficiency = Math.max(80, aiEfficiency - 1);
+            updateAIStats();
+        }
+
+        // 提交解决方案
+        function submitSolution() {
+            const alpha = parseInt(alphaInputElement.value) || 0;
+            const beta = parseInt(betaInputElement.value) || 0;
+            const profit = 1500 * alpha + 1800 * beta;
+            const maxProfit = complexProblems[currentProblemIndex].solution.maxProfit;
+            
+            if (profit >= 0.95 * maxProfit) {
+                feedbackContentElement.innerHTML = `
+                    🎉 解决方案已提交！<br><br>
+                    <strong>你的方案：</strong><br>
+                    • Alpha机器人：${alpha}台<br>
+                    • Beta机器人：${beta}台<br>
+                    • 预计利润：${profit.toLocaleString()}元<br><br>
+                    <strong>AI工厂采纳了你的方案！</strong> 生产线已按此配置优化。
+                `;
+                
+                // 进入下一个问题
+                setTimeout(() => {
+                    if (currentProblemIndex < complexProblems.length - 1) {
+                        currentProblemIndex++;
+                        loadProblem(currentProblemIndex);
+                        validationAttempts = 0;
+                        feedbackContentElement.innerHTML = "新问题已加载！使用你学到的建模技巧解决这个挑战。";
+                        updateCalculations();
+                        updateModelBasedOnStrategy();
+                    } else {
+                        feedbackContentElement.innerHTML = "🎊 恭喜！你已经完成了所有复杂建模挑战！<br><br>你已晋升为<b>首席AI数学模型设计师</b>！";
+                        nextBtn.disabled = true;
+                    }
+                }, 3000);
+            } else {
+                feedbackContentElement.innerHTML = `
+                    ⚠️ 你的方案还有优化空间。<br><br>
+                    当前利润：${profit.toLocaleString()}元<br>
+                    目标利润：${maxProfit.toLocaleString()}元<br><br>
+                    建议进一步优化模型后再提交，或使用"验证模型"功能测试不同方案。
+                `;
+            }
+            
+            aiFeedbackElement.classList.add('active');
+            aiFeedbackElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 更新AI统计数据
+        function updateAIStats() {
+            aiAccuracyElement.textContent = `${aiAccuracy}%`;
+            aiEfficiencyElement.textContent = `${aiEfficiency}%`;
+            aiLearningElement.textContent = aiLearningLevel;
+        }
+
+        // 更新进度
+        function updateProgress() {
+            progressFillElement.style.width = `${progressPercentage}%`;
+        }
+
+        // 初始化游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>

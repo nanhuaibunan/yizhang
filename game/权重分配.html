@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>🍹 果汁调配师 Pro - 数学建模挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #6a89cc, #bdc3c7);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(to right, #e84393, #fd79a8);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 8px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 12px;
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2d3436;
+            border-bottom: 2px dashed #ddd;
+        }
+        .game-area {
+            padding: 25px;
+            text-align: center;
+        }
+        .customer {
+            background: #ffeaa7;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d3436;
+            line-height: 1.5;
+        }
+        .ingredients {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 25px 0;
+        }
+        .fruit-box {
+            text-align: center;
+            min-width: 100px;
+        }
+        .fruit {
+            font-size: 3.5rem;
+            margin: 10px 0;
+        }
+        input {
+            width: 70px;
+            padding: 8px;
+            font-size: 1.1rem;
+            border: 2px solid #e84393;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .buttons {
+            margin: 20px 0;
+        }
+        button {
+            padding: 12px 22px;
+            margin: 0 8px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+        button:hover {
+            transform: translateY(-3px);
+        }
+        #mixBtn {
+            background: linear-gradient(to right, #00b894, #00a085);
+            color: white;
+        }
+        #submitBtn {
+            background: linear-gradient(to right, #e17055, #d63031);
+            color: white;
+        }
+        #resetBtn {
+            background: linear-gradient(to right, #74b9ff, #0984e3);
+            color: white;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 12px;
+            border-radius: 10px;
+            min-height: 25px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+        .success { background: #d5f4e6; color: #007e33; }
+        .error { background: #ffdddd; color: #c0392b; }
+        .hint {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #0d47a1;
+            border-left: 4px solid #2196f3;
+        }
+        .hidden { display: none; }
+        .footer {
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        .constraint {
+            background: #fff3cd;
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: #856404;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🍹 果汁调配师 Pro</h1>
+            <p>发现多水果的甜度秘密！</p>
+        </div>
+        
+        <div class="stats">
+            <div>金币: <span id="coins">0</span></div>
+            <div>关卡: <span id="level">1</span>/5</div>
+            <div>尝试: <span id="attempts">3</span></div>
+        </div>
+        
+        <div class="game-area">
+            <div class="customer" id="customerOrder">
+                <!-- 动态生成 -->
+            </div>
+            
+            <div class="ingredients" id="ingredientsContainer">
+                <!-- 水果输入框动态生成 -->
+            </div>
+            
+            <div class="buttons">
+                <button id="mixBtn">🧪 试做一杯</button>
+                <button id="submitBtn">✅ 提交订单</button>
+                <button id="resetBtn" class="hidden">🔄 重置</button>
+            </div>
+            
+            <div class="result" id="resultMessage"></div>
+            
+            <div class="hint" id="hintBox">
+                提示：甜度 = 各水果数量 × 对应权重之和<br>
+                先用“试做”探索规律吧！
+            </div>
+        </div>
+        
+        <div class="footer">
+            数学建模进阶挑战 | 变量越多，越要细心观察！
+        </div>
+    </div>
+
+    <script>
+        // 水果配置
+        const FRUITS = [
+            { emoji: "🍎", name: "苹果", weight: 0 },
+            { emoji: "🍊", name: "橙子", weight: 0 },
+            { emoji: "🍌", name: "香蕉", weight: 0 },
+            { emoji: "🍇", name: "葡萄", weight: 0 }
+        ];
+
+        // 关卡设计（逐步增加复杂度）
+        const LEVELS = [
+            {
+                fruits: 2,
+                target: 10,
+                weights: [2, 3, 0, 0],
+                constraint: null,
+                message: "基础配方：苹果和橙子"
+            },
+            {
+                fruits: 3,
+                target: 15,
+                weights: [1, 2, 4, 0],
+                constraint: { fruitIndex: 2, min: 1 }, // 必须至少1个香蕉
+                message: "加入香蕉！必须含香蕉哦～"
+            },
+            {
+                fruits: 3,
+                target: 20,
+                weights: [3, 1, 2, 0],
+                constraint: { fruitIndex: 0, min: 2 }, // 至少2个苹果
+                message: "需要更多苹果！"
+            },
+            {
+                fruits: 4,
+                target: 25,
+                weights: [2, 1, 3, 2],
+                constraint: { fruitIndex: 3, min: 1 }, // 必须含葡萄
+                message: "四种水果齐上阵！别忘了葡萄！"
+            },
+            {
+                fruits: 4,
+                target: 30,
+                weights: [1, 3, 2, 4],
+                constraint: { 
+                    type: "multiple",
+                    rules: [
+                        { fruitIndex: 1, min: 1 }, // 至少1橙子
+                        { fruitIndex: 2, min: 2 }  // 至少2香蕉
+                    ]
+                },
+                message: "终极挑战：橙子≥1，香蕉≥2！"
+            }
+        ];
+
+        // 游戏状态
+        const gameState = {
+            level: 1,
+            coins: 0,
+            attempts: 3,
+            gameActive: true,
+            currentFruits: []
+        };
+
+        // DOM 元素
+        const coinsEl = document.getElementById('coins');
+        const levelEl = document.getElementById('level');
+        const attemptsEl = document.getElementById('attempts');
+        const customerOrderEl = document.getElementById('customerOrder');
+        const ingredientsContainer = document.getElementById('ingredientsContainer');
+        const mixBtn = document.getElementById('mixBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultEl = document.getElementById('resultMessage');
+
+        // 初始化当前关卡
+        function initLevel() {
+            const level = LEVELS[gameState.level - 1];
+            gameState.attempts = 3;
+            gameState.currentFruits = [];
+
+            // 设置水果权重
+            for (let i = 0; i < 4; i++) {
+                FRUITS[i].weight = level.weights[i];
+            }
+
+            // 构建界面
+            buildCustomerOrder(level);
+            buildIngredientInputs(level.fruits);
+            updateUI();
+
+            resultEl.className = 'result';
+            resultEl.textContent = '';
+            submitBtn.classList.remove('hidden');
+            resetBtn.classList.add('hidden');
+        }
+
+        // 构建顾客订单文本
+        function buildCustomerOrder(level) {
+            let html = `顾客想要甜度为 <strong>${level.target}</strong> 的果汁！<br>`;
+            html += `<em>(${level.message})</em>`;
+            
+            if (level.constraint) {
+                html += `<div class="constraint">`;
+                if (level.constraint.type === "multiple") {
+                    const rules = level.constraint.rules.map(r => 
+                        `${FRUITS[r.fruitIndex].name} ≥ ${r.min}`
+                    ).join("，");
+                    html += `要求：${rules}`;
+                } else {
+                    html += `要求：${FRUITS[level.constraint.fruitIndex].name} ≥ ${level.constraint.min}`;
+                }
+                html += `</div>`;
+            }
+            
+            customerOrderEl.innerHTML = html;
+        }
+
+        // 动态生成水果输入框
+        function buildIngredientInputs(numFruits) {
+            ingredientsContainer.innerHTML = '';
+            for (let i = 0; i < numFruits; i++) {
+                const box = document.createElement('div');
+                box.className = 'fruit-box';
+                box.innerHTML = `
+                    <div class="fruit">${FRUITS[i].emoji}</div>
+                    <label>${FRUITS[i].name}:</label><br>
+                    <input type="number" id="fruit-${i}" min="0" max="10" value="1">
+                `;
+                ingredientsContainer.appendChild(box);
+            }
+        }
+
+        // 获取当前输入值
+        function getCurrentCounts(numFruits) {
+            const counts = [];
+            for (let i = 0; i < numFruits; i++) {
+                const val = parseInt(document.getElementById(`fruit-${i}`).value) || 0;
+                if (val < 0 || val > 10) return null;
+                counts.push(val);
+            }
+            return counts;
+        }
+
+        // 检查约束条件
+        function checkConstraint(counts, constraint) {
+            if (!constraint) return true;
+            
+            if (constraint.type === "multiple") {
+                return constraint.rules.every(rule => 
+                    counts[rule.fruitIndex] >= rule.min
+                );
+            } else {
+                return counts[constraint.fruitIndex] >= constraint.min;
+            }
+        }
+
+        // 计算甜度
+        function calculateSweetness(counts) {
+            let total = 0;
+            for (let i = 0; i < counts.length; i++) {
+                total += counts[i] * FRUITS[i].weight;
+            }
+            return total;
+        }
+
+        // 试做果汁
+        function mixJuice() {
+            if (!gameState.gameActive) return;
+            
+            const level = LEVELS[gameState.level - 1];
+            const counts = getCurrentCounts(level.fruits);
+            
+            if (!counts) {
+                showResult("水果数量必须在 0-10 之间！", "error");
+                return;
+            }
+            
+            const sweetness = calculateSweetness(counts);
+            let detail = counts.map((c, i) => `${FRUITS[i].emoji}${c}`).join(" + ");
+            showResult(`🧪 试做结果：<br>${detail} = 甜度 ${sweetness}`, "success");
+        }
+
+        // 提交订单
+        function submitOrder() {
+            if (!gameState.gameActive || gameState.attempts <= 0) return;
+            
+            const level = LEVELS[gameState.level - 1];
+            const counts = getCurrentCounts(level.fruits);
+            
+            if (!counts) {
+                showResult("请输入有效的水果数量！", "error");
+                return;
+            }
+            
+            // 检查约束
+            if (!checkConstraint(counts, level.constraint)) {
+                showResult("❌ 不符合要求！请检查水果数量限制。", "error");
+                return;
+            }
+            
+            const sweetness = calculateSweetness(counts);
+            gameState.attempts--;
+            
+            if (sweetness === level.target) {
+                gameState.coins += 50;
+                showResult(`🎉 成功！+50 金币<br>甜度完美匹配！`, "success");
+                setTimeout(nextLevel, 1800);
+            } else {
+                showResult(
+                    `❌ 甜度是 ${sweetness}，但需要 ${level.target}！<br>剩余尝试: ${gameState.attempts}`,
+                    "error"
+                );
+                if (gameState.attempts <= 0) {
+                    setTimeout(() => {
+                        showResult("🚫 尝试次数用完！点击重置继续", "error");
+                        gameState.gameActive = false;
+                        submitBtn.classList.add('hidden');
+                        resetBtn.classList.remove('hidden');
+                    }, 1000);
+                }
+            }
+            
+            updateUI();
+        }
+
+        // 显示结果
+        function showResult(text, type) {
+            resultEl.innerHTML = text;
+            resultEl.className = `result ${type}`;
+        }
+
+        // 进入下一关
+        function nextLevel() {
+            if (gameState.level >= LEVELS.length) {
+                showResult(`🏆 恭喜通关全部 ${LEVELS.length} 关！<br>最终金币: ${gameState.coins}`, "success");
+                gameState.gameActive = false;
+                submitBtn.classList.add('hidden');
+                resetBtn.classList.remove('hidden');
+            } else {
+                gameState.level++;
+                gameState.gameActive = true;
+                initLevel();
+            }
+        }
+
+        // 重置当前关卡
+        function resetLevel() {
+            initLevel();
+            gameState.gameActive = true;
+        }
+
+        // 更新UI
+        function updateUI() {
+            coinsEl.textContent = gameState.coins;
+            levelEl.textContent = gameState.level;
+            attemptsEl.textContent = gameState.attempts;
+        }
+
+        // 事件绑定
+        mixBtn.addEventListener('click', mixJuice);
+        submitBtn.addEventListener('click', submitOrder);
+        resetBtn.addEventListener('click', resetLevel);
+
+        // 启动游戏
+        window.onload = () => {
+            initLevel();
+        };
+    </script>
+</body>
+</html>

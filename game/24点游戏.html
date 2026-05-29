@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>马卡龙24点 | 经典数字挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动，不影响输入 */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fbe9f0 0%, #e0f3f0 100%);
+            font-family: 'Quicksand', 'Segoe UI', 'Nunito', system-ui, -apple-system, 'Comic Neue', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* 主卡片容器 */
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 68px;
+            box-shadow: 0 25px 45px rgba(158, 120, 90, 0.2), 0 8px 18px rgba(0,0,0,0.05);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s ease;
+            border: 2px solid #ffefcf;
+        }
+
+        /* 马卡龙色 header */
+        .game-header {
+            background: #FFE7C7;
+            padding: 28px 20px 20px;
+            text-align: center;
+            border-bottom: 3px solid #FFCF9C;
+        }
+
+        .game-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #BA7A3A;
+            letter-spacing: -0.5px;
+            text-shadow: 3px 3px 0 #FFE3B5;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .game-header p {
+            color: #A97142;
+            font-weight: 600;
+            margin-top: 8px;
+            background: #FFF2E0;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+        }
+
+        /* 四个数字卡片区域 */
+        .cards-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 40px 20px 20px;
+            background: #FEF9E6;
+        }
+
+        .card {
+            width: 90px;
+            height: 110px;
+            background: #FEF3D6;
+            border-radius: 28px;
+            box-shadow: 0 14px 22px rgba(170, 120, 70, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: #C2713A;
+            transition: all 0.2s;
+            border: 3px solid #FFD8A5;
+            background: linear-gradient(135deg, #FFF6E8, #FFEFDA);
+            backdrop-filter: blur(2px);
+            font-family: monospace;
+        }
+
+        /* 输入区 */
+        .input-section {
+            padding: 16px 28px 20px;
+            background: #FEF4E8;
+        }
+
+        .expression-box {
+            background: white;
+            border-radius: 68px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            background: #FFF8F0;
+            border: 2px solid #FFE2BA;
+            padding: 8px 12px;
+        }
+
+        .expression-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 16px 18px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            outline: none;
+            color: #6B4A2C;
+        }
+
+        .expression-box input::placeholder {
+            color: #D9B48B;
+            font-weight: 400;
+            font-family: system-ui;
+        }
+
+        .check-btn {
+            background: #9FD9C5;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 56px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #386652;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 0 #7AB89E;
+        }
+
+        .check-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #7AB89E;
+        }
+
+        /* 按钮组 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin: 20px 28px 18px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: #FFD2A5;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 48px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #7F4D2A;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 0 #E2B480;
+            flex: 1;
+            justify-content: center;
+            min-width: 110px;
+        }
+
+        .action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #E2B480;
+        }
+
+        .hint-btn {
+            background: #C4E0D9;
+            color: #3B6B5C;
+            box-shadow: 0 5px 0 #A0C1B7;
+        }
+
+        .new-btn {
+            background: #F6C28B;
+            color: #A55D2A;
+            box-shadow: 0 5px 0 #DA9F64;
+        }
+
+        /* 反馈信息栏 */
+        .message-area {
+            background: #FFF1E0;
+            margin: 5px 28px 28px;
+            border-radius: 48px;
+            padding: 16px 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #AF7C48;
+            font-size: 1rem;
+            border-left: 6px solid #FFBB77;
+            word-break: break-word;
+        }
+
+        .success-msg {
+            background: #E1F7E8;
+            color: #2F6E47;
+            border-left-color: #6FCF97;
+        }
+
+        .error-msg {
+            background: #FFE7E5;
+            color: #C25D56;
+            border-left-color: #F9A29A;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 18px 0 22px;
+            color: #CDAA7A;
+            background: #FFF5E9;
+            border-top: 1px solid #FFE7CE;
+        }
+
+        @media (max-width: 520px) {
+            .card { width: 70px; height: 90px; font-size: 2.6rem; }
+            .game-header h1 { font-size: 1.8rem; }
+            .action-btn { padding: 10px 14px; font-size: 0.85rem; }
+            .check-btn { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="game-header">
+        <h1>🎲 24点 · 马卡龙工坊 🍬</h1>
+        <p>使用 + - × ÷ 和 ( ) 组合四张牌，结果等于24</p>
+    </div>
+
+    <!-- 四张数字牌 -->
+    <div class="cards-area" id="cardsArea">
+        <div class="card" id="card0">?</div>
+        <div class="card" id="card1">?</div>
+        <div class="card" id="card2">?</div>
+        <div class="card" id="card3">?</div>
+    </div>
+
+    <div class="input-section">
+        <div class="expression-box">
+            <input type="text" id="exprInput" placeholder="例如: (13-7)×(8-4) 或 6×4×(3-2)" autocomplete="off">
+            <button class="check-btn" id="checkBtn">✨ 验证 ✨</button>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="action-btn new-btn" id="newGameBtn">🎲 新的一局</button>
+        <button class="action-btn hint-btn" id="hintBtn">💡 提示解法</button>
+    </div>
+
+    <div class="message-area" id="messageArea">
+        🍭 点击「新的一局」，用四个数字列出算式 = 24
+    </div>
+    <footer>
+        🧸 每个数字必须且只用一次 | 除法请用 / ，确保中间步骤合理
+    </footer>
+</div>
+
+<script>
+    // ----------------------------- 24点核心算法 (枚举求解) -----------------------------
+    // 目标值
+    const TARGET = 24;
+    const EPS = 1e-6;
+
+    // 运算符及对应符号
+    const OPS = [
+        (a, b) => a + b,
+        (a, b) => a - b,
+        (a, b) => a * b,
+        (a, b) => {
+            if (Math.abs(b) < EPS) return null;
+            return a / b;
+        }
+    ];
+    const OP_SYMBOLS = ['+', '-', '*', '/'];
+
+    // 生成所有数字排列 (全排列)
+    function permuteUnique(arr) {
+        const result = [];
+        const used = new Array(arr.length).fill(false);
+        const path = [];
+        arr.sort((a,b) => a-b);
+        function backtrack() {
+            if (path.length === arr.length) {
+                result.push([...path]);
+                return;
+            }
+            for (let i = 0; i < arr.length; i++) {
+                if (used[i]) continue;
+                if (i > 0 && arr[i] === arr[i-1] && !used[i-1]) continue;
+                used[i] = true;
+                path.push(arr[i]);
+                backtrack();
+                path.pop();
+                used[i] = false;
+            }
+        }
+        backtrack();
+        return result;
+    }
+
+    // 根据逆波兰或二叉树枚举所有表达式 (经典递归构建所有可能)
+    // 方法: 枚举所有不同的二叉树结构和运算顺序, 结合数字排列和运算符组合
+    // 更稳健: 通过递归生成所有可能的表达式字符串并计算
+    // 为了确保得到表达式字符串，采用以下方式: 对每个排列, 对运算符组合进行枚举，同时枚举括号结构（5种二叉树形态）
+    // 函数返回表达式和值
+    function getAllExpressionsForNums(nums) {
+        const expressions = [];
+        const permutations = permuteUnique(nums);
+        // 五种二叉树结构 (用后缀表达式顺序表示括号组合)
+        // 结构1: ((a op b) op c) op d
+        // 结构2: (a op (b op c)) op d
+        // 结构3: a op ((b op c) op d)
+        // 结构4: a op (b op (c op d))
+        // 结构5: (a op b) op (c op d)
+        const structures = [
+            (a,b,c,d, ops) => `((${a}${ops[0]}${b})${ops[1]}${c})${ops[2]}${d}`,
+            (a,b,c,d, ops) => `(${a}${ops[0]}(${b}${ops[1]}${c}))${ops[2]}${d}`,
+            (a,b,c,d, ops) => `${a}${ops[0]}((${b}${ops[1]}${c})${ops[2]}${d})`,
+            (a,b,c,d, ops) => `${a}${ops[0]}(${b}${ops[1]}(${c}${ops[2]}${d}))`,
+            (a,b,c,d, ops) => `(${a}${ops[0]}${b})${ops[1]}(${c}${ops[2]}${d})`
+        ];
+
+        for (const perm of permutations) {
+            const [a,b,c,d] = perm.map(v => v.toString());
+            // 枚举所有运算符组合 4^3 = 64
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    for (let k = 0; k < 4; k++) {
+                        const ops = [OP_SYMBOLS[i], OP_SYMBOLS[j], OP_SYMBOLS[k]];
+                        // 尝试五种结构
+                        for (let sIdx = 0; sIdx < structures.length; sIdx++) {
+                            try {
+                                let expr = structures[sIdx](a,b,c,d, ops);
+                                // 计算表达式值 (安全eval)
+                                const value = evaluateExpression(expr);
+                                if (value !== null && Math.abs(value - TARGET) < EPS) {
+                                    // 避免重复表达式（简单去重）
+                                    if (!expressions.includes(expr)) {
+                                        expressions.push(expr);
+                                    }
+                                }
+                            } catch(e) { /* 忽略无效表达式 */ }
+                        }
+                    }
+                }
+            }
+        }
+        // 额外处理只有二元组合但可能因为除零抛异常，上面已经捕获
+        // 返回唯一解集
+        return [...new Set(expressions)];
+    }
+
+    // 安全计算表达式 (不使用eval字符串注入风险, 但表达式已限制为合法字符)
+    function evaluateExpression(expr) {
+        try {
+            // 使用 Function 替代 eval 更安全一点，但同样需要信任表达式字符
+            // 表达式已经由生成器生成，且用户输入也会经过严格校验后再计算
+            const fn = new Function('return (' + expr + ')');
+            const val = fn();
+            if (typeof val === 'number' && isFinite(val)) return val;
+            return null;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    // 对外暴露的求解器：给定四个数字，返回任意一个解法表达式，若无解返回 null
+    function solve24(numbers) {
+        const expressions = getAllExpressionsForNums(numbers);
+        if (expressions.length > 0) return expressions[0];
+        return null;
+    }
+
+    // 验证用户输入是否使用了当前四个数字各一次，且表达式结果等于24
+    function validateUserExpression(expression, targetNumbers) {
+        // 1. 移除所有空格
+        let expr = expression.replace(/\s/g, '');
+        if (expr === "") return { valid: false, msg: "🍬 请输入算式～" };
+
+        // 2. 合法字符检测：只允许数字 0-9, + - * / ( ) 和小数点（不允许）其实禁止小数点，只允许整数数字
+        const allowedRegex = /^[0-9+\-*/()]+$/;
+        if (!allowedRegex.test(expr)) {
+            return { valid: false, msg: "❌ 只能包含数字、括号和运算符 + - * /" };
+        }
+
+        // 3. 提取表达式中的所有数字（包括多位数如10,11,12,13）
+        const numberMatches = expr.match(/\d+/g);
+        if (!numberMatches) return { valid: false, msg: "🔢 表达式中没有数字啦" };
+        const usedNumbers = numberMatches.map(Number);
+        // 排序后与目标数字排序后比较（每个数字必须且仅用一次）
+        const sortedTarget = [...targetNumbers].sort((a,b)=>a-b);
+        const sortedUsed = [...usedNumbers].sort((a,b)=>a-b);
+        if (sortedTarget.length !== sortedUsed.length) {
+            return { valid: false, msg: `🎴 必须使用全部4张牌 (${targetNumbers.join(', ')})，且每个数字只用一次` };
+        }
+        for (let i = 0; i < sortedTarget.length; i++) {
+            if (sortedTarget[i] !== sortedUsed[i]) {
+                return { valid: false, msg: `🔍 数字必须正好是 ${targetNumbers.join(', ')}，不能多不能少哦` };
+            }
+        }
+
+        // 4. 计算表达式值 (安全求值)
+        let result;
+        try {
+            const calcFn = new Function('return (' + expr + ')');
+            result = calcFn();
+            if (typeof result !== 'number' || !isFinite(result)) {
+                return { valid: false, msg: "⚠️ 表达式无法计算出有效数字（例如除零）" };
+            }
+        } catch (err) {
+            return { valid: false, msg: "📐 算式语法错误，请检查括号和运算符" };
+        }
+
+        if (Math.abs(result - TARGET) < EPS) {
+            return { valid: true, msg: `🎉 太棒啦！ ${expr} = 24 ！ 小组加分~` };
+        } else {
+            return { valid: false, msg: `😲 结果等于 ${result.toFixed(2)}，不是24，再试试看！` };
+        }
+    }
+
+    // ----------------------------- 游戏状态管理 -----------------------------
+    let currentNumbers = [3, 8, 3, 8];  // 经典初始题 (8/(3-8/3)=24)
+    let currentSolution = null;         // 当前题目的解法
+
+    // 刷新UI数字卡片
+    function updateCards() {
+        for (let i = 0; i < 4; i++) {
+            const card = document.getElementById(`card${i}`);
+            if (card) card.innerText = currentNumbers[i];
+        }
+    }
+
+    // 生成新题目（保证有解）
+    function generateNewProblem() {
+        // 随机生成1-13的数字（J=11,Q=12,K=13）
+        let attempts = 0;
+        const maxAttempts = 50;
+        while (attempts < maxAttempts) {
+            const nums = [];
+            for (let i = 0; i < 4; i++) {
+                nums.push(Math.floor(Math.random() * 13) + 1); // 1~13
+            }
+            const solution = solve24(nums);
+            if (solution) {
+                currentNumbers = nums;
+                currentSolution = solution;
+                updateCards();
+                // 清空消息区及输入框
+                document.getElementById("exprInput").value = "";
+                setMessage(`🍭 新题目！数字: ${nums.join(', ')}  开动脑筋吧~`, "normal");
+                return;
+            }
+            attempts++;
+        }
+        // 极端情况随机不到有解组合，放一个经典有解
+        const fallback = [4, 7, 8, 8];  // (7-8/8)*4 =24
+        currentNumbers = fallback;
+        currentSolution = solve24(fallback) || "(8-7+4)×8? 试试看";
+        updateCards();
+        setMessage(`✨ 随机生成一组有挑战的组合: ${fallback.join(', ')}`, "normal");
+        document.getElementById("exprInput").value = "";
+    }
+
+    // 显示提示（在消息区展示一个解法）
+    function showHint() {
+        if (currentSolution) {
+            setMessage(`💡 参考解法: ${currentSolution}   （试试类似的思路哟）`, "hint");
+        } else {
+            // 重新计算解法（保险）
+            const sol = solve24(currentNumbers);
+            if (sol) {
+                currentSolution = sol;
+                setMessage(`💡 参考解法: ${sol}`, "hint");
+            } else {
+                setMessage(`😭 哎呀，这组数字暂时没有找到解法？刷新一题吧～`, "error");
+            }
+        }
+    }
+
+    // 设置消息风格
+    function setMessage(msg, type = "normal") {
+        const msgDiv = document.getElementById("messageArea");
+        msgDiv.innerText = msg;
+        msgDiv.classList.remove("success-msg", "error-msg");
+        if (type === "success") {
+            msgDiv.classList.add("success-msg");
+        } else if (type === "error") {
+            msgDiv.classList.add("error-msg");
+        } else if (type === "hint") {
+            msgDiv.classList.add("success-msg");
+        } else {
+            // 普通恢复淡背景
+            msgDiv.style.background = "#FFF1E0";
+            msgDiv.classList.remove("success-msg", "error-msg");
+        }
+    }
+
+    // 验证玩家输入
+    function handleCheck() {
+        const expr = document.getElementById("exprInput").value.trim();
+        if (!expr) {
+            setMessage("🎯 在输入框里写下算式吧！例如 (7-3)×(5+1)", "error");
+            return;
+        }
+        const result = validateUserExpression(expr, currentNumbers);
+        if (result.valid) {
+            setMessage(result.msg + " 🎈 完美！", "success");
+            // 可选：胜利动画闪烁
+        } else {
+            setMessage(result.msg, "error");
+        }
+    }
+
+    // 初始化新游戏
+    function newGame() {
+        generateNewProblem();
+        // 刷新时重置currentSolution
+        if (currentNumbers) {
+            const sol = solve24(currentNumbers);
+            if (sol) currentSolution = sol;
+            else currentSolution = null;
+        }
+    }
+
+    // 额外确保每次新题目时更新currentSolution缓存
+    function syncSolution() {
+        const sol = solve24(currentNumbers);
+        currentSolution = sol;
+    }
+
+    // ----------------------------- 事件绑定&初始化 -----------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+        // 初始题目使用经典3,8,3,8
+        currentNumbers = [3, 8, 3, 8];
+        const initSol = solve24(currentNumbers);
+        currentSolution = initSol;
+        updateCards();
+        document.getElementById("exprInput").value = "";
+        setMessage("🎲 经典挑战：3 3 8 8 → 8/(3-8/3)=24 ，试试你的算式吧！", "normal");
+
+        // 绑定按钮
+        document.getElementById("checkBtn").addEventListener("click", handleCheck);
+        document.getElementById("newGameBtn").addEventListener("click", () => {
+            newGame();
+            syncSolution();
+        });
+        document.getElementById("hintBtn").addEventListener("click", () => {
+            // 如果当前没有保存解法，重新计算
+            if (!currentSolution || currentSolution.length === 0) {
+                const sol = solve24(currentNumbers);
+                if (sol) currentSolution = sol;
+            }
+            showHint();
+        });
+
+        // 监听回车键
+        const inputElem = document.getElementById("exprInput");
+        inputElem.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                handleCheck();
+            }
+        });
+
+        // 预先校验一次初始解法缓存
+        syncSolution();
+    });
+</script>
+</body>
+</html>

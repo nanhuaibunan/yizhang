@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数学建模游戏：函数匹配挑战</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2d3b8f);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+            text-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #bbbbbb;
+            max-width: 800px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(30, 40, 100, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .right-panel {
+            flex: 2;
+            min-width: 500px;
+            background: rgba(20, 30, 80, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .panel-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #64ffda;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            font-size: 1.5rem;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 400px;
+            background-color: #0f1530;
+            border-radius: 10px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .control-group {
+            background: rgba(40, 50, 120, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .control-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #64ffda;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #2a3a7a;
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.8);
+        }
+        
+        .function-display {
+            background: rgba(40, 50, 120, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+        }
+        
+        .target-function {
+            color: #ff6b6b;
+        }
+        
+        .player-function {
+            color: #4fc3f7;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-box {
+            background: rgba(40, 50, 120, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+        
+        .info-title {
+            font-size: 1rem;
+            color: #bbbbbb;
+            margin-bottom: 8px;
+        }
+        
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #64ffda;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(to right, #4fc3f7, #2962ff);
+            color: white;
+        }
+        
+        .secondary-btn {
+            background: rgba(40, 50, 120, 0.8);
+            color: #64ffda;
+            border: 2px solid #64ffda;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .levels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .level {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(40, 50, 120, 0.6);
+        }
+        
+        .level.active {
+            background: linear-gradient(to bottom right, #4fc3f7, #2962ff);
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.7);
+        }
+        
+        .level.completed {
+            background: linear-gradient(to bottom right, #64ffda, #00c853);
+        }
+        
+        .level:hover:not(.active) {
+            background: rgba(60, 70, 140, 0.8);
+            transform: translateY(-3px);
+        }
+        
+        .math-tip {
+            background: rgba(40, 50, 120, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+        
+        .math-tip h3 {
+            color: #ffd54f;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .math-tip p {
+            line-height: 1.6;
+            color: #dddddd;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaaaaa;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 900px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .right-panel, .left-panel {
+                min-width: 100%;
+            }
+        }
+        
+        .error-bar {
+            height: 10px;
+            width: 100%;
+            background: #2a3a7a;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .error-fill {
+            height: 100%;
+            background: linear-gradient(to right, #64ffda, #4fc3f7);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> 数学建模游戏：函数匹配挑战</h1>
+            <p class="subtitle">通过调整函数参数，使蓝色曲线尽可能匹配红色目标曲线。学习线性函数、二次函数和三角函数的数学模型！</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="left-panel">
+                <h2 class="panel-title"><i class="fas fa-sliders-h"></i> 参数控制</h2>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <div class="control-title">
+                            <span>参数 A (振幅/斜率)</span>
+                            <span class="slider-value" id="valueA">1.0</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" id="sliderA" min="-5" max="5" step="0.1" value="1.0">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-title">
+                            <span>参数 B (频率/二次项)</span>
+                            <span class="slider-value" id="valueB">1.0</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" id="sliderB" min="-5" max="5" step="0.1" value="1.0">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-title">
+                            <span>参数 C (相位/常数项)</span>
+                            <span class="slider-value" id="valueC">0.0</span>
+                        </div>
+                        <div class="slider-container">
+                            <input type="range" id="sliderC" min="-5" max="5" step="0.1" value="0.0">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="function-display">
+                    <div class="target-function">
+                        <strong>目标函数:</strong> f(x) = <span id="targetFunction">sin(x)</span>
+                    </div>
+                    <div class="player-function">
+                        <strong>你的函数:</strong> g(x) = <span id="playerFunction">A·sin(B·x + C)</span>
+                    </div>
+                </div>
+                
+                <div class="game-info">
+                    <div class="info-box">
+                        <div class="info-title">当前关卡</div>
+                        <div class="info-value" id="currentLevel">1/8</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">匹配误差</div>
+                        <div class="info-value" id="errorScore">100.0</div>
+                        <div class="error-bar">
+                            <div class="error-fill" id="errorFill"></div>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">最高分</div>
+                        <div class="info-value" id="highScore">0</div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="primary-btn" id="checkBtn">
+                        <i class="fas fa-check-circle"></i> 检查匹配
+                    </button>
+                    <button class="secondary-btn" id="resetBtn">
+                        <i class="fas fa-redo"></i> 重置参数
+                    </button>
+                    <button class="secondary-btn" id="hintBtn">
+                        <i class="fas fa-lightbulb"></i> 提示
+                    </button>
+                </div>
+                
+                <div class="levels">
+                    <!-- 关卡将通过JavaScript生成 -->
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <h2 class="panel-title"><i class="fas fa-chart-line"></i> 函数图像</h2>
+                <canvas id="functionCanvas"></canvas>
+                
+                <div class="math-tip">
+                    <h3><i class="fas fa-info-circle"></i> 数学知识提示</h3>
+                    <p id="mathTip">线性函数 f(x) = ax + b 的图像是一条直线，其中 a 是斜率，b 是 y 轴截距。调整参数 A 和 C 来匹配目标直线。</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>数学建模游戏 | 通过游戏学习数学函数概念 | 设计用于数学教育目的</p>
+            <p>提示：尽量减小匹配误差，误差低于 10 即可通过当前关卡</p>
+        </footer>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const canvas = document.getElementById('functionCanvas');
+        const ctx = canvas.getContext('2d');
+        const sliderA = document.getElementById('sliderA');
+        const sliderB = document.getElementById('sliderB');
+        const sliderC = document.getElementById('sliderC');
+        const valueA = document.getElementById('valueA');
+        const valueB = document.getElementById('valueB');
+        const valueC = document.getElementById('valueC');
+        const targetFunctionText = document.getElementById('targetFunction');
+        const playerFunctionText = document.getElementById('playerFunction');
+        const errorScore = document.getElementById('errorScore');
+        const errorFill = document.getElementById('errorFill');
+        const currentLevel = document.getElementById('currentLevel');
+        const highScore = document.getElementById('highScore');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const mathTip = document.getElementById('mathTip');
+        const levelsContainer = document.querySelector('.levels');
+        
+        // 设置canvas尺寸
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            drawGraph();
+        }
+        
+        // 游戏状态
+        let gameState = {
+            currentLevel: 1,
+            scores: [100, 100, 100, 100, 100, 100, 100, 100],
+            highScore: 0,
+            params: { a: 1.0, b: 1.0, c: 0.0 },
+            targetParams: { a: 2.0, b: 1.0, c: 0.5 },
+            functionType: 'linear', // linear, quadratic, sine, cosine
+            completedLevels: []
+        };
+        
+        // 关卡配置
+        const levels = [
+            { type: 'linear', targetA: 2.0, targetB: 0, targetC: 0.5, tip: '线性函数 f(x) = ax + b 的图像是一条直线，其中 a 是斜率，b 是 y 轴截距。调整参数 A 和 C 来匹配目标直线。' },
+            { type: 'linear', targetA: -1.5, targetB: 0, targetC: 2.0, tip: '负斜率意味着函数随着 x 增加而减少。注意直线的倾斜方向。' },
+            { type: 'quadratic', targetA: 0.5, targetB: 0, targetC: -1.0, tip: '二次函数 f(x) = ax² + bx + c 的图像是抛物线。a 决定开口方向和宽度，c 是 y 轴截距。' },
+            { type: 'quadratic', targetA: -0.8, targetB: 1.0, targetC: 0.5, tip: '当 a 为负数时，抛物线开口向下。参数 b 影响抛物线的对称轴位置。' },
+            { type: 'sine', targetA: 1.5, targetB: 1.0, targetC: 0.0, tip: '正弦函数 f(x) = A·sin(B·x + C)，A 是振幅，B 影响周期，C 是相位移动。' },
+            { type: 'sine', targetA: 1.0, targetB: 2.0, targetC: Math.PI/2, tip: '当 B=2 时，函数的周期减半。C=π/2 将正弦曲线向左移动了 π/2 单位。' },
+            { type: 'cosine', targetA: 1.2, targetB: 1.5, targetC: 0.0, tip: '余弦函数 f(x) = A·cos(B·x + C)，与正弦函数相似但相位不同。cos(x) = sin(x + π/2)。' },
+            { type: 'sine', targetA: 2.0, targetB: 0.5, targetC: Math.PI, tip: '综合挑战：同时调整振幅、频率和相位来匹配目标正弦曲线。' }
+        ];
+        
+        // 初始化游戏
+        function initGame() {
+            // 从本地存储加载游戏状态
+            const savedState = localStorage.getItem('mathModelingGame');
+            if (savedState) {
+                const parsed = JSON.parse(savedState);
+                gameState = { ...gameState, ...parsed };
+            }
+            
+            // 更新UI
+            updateHighScore();
+            createLevelButtons();
+            loadLevel(gameState.currentLevel);
+            
+            // 设置事件监听器
+            sliderA.addEventListener('input', updateParams);
+            sliderB.addEventListener('input', updateParams);
+            sliderC.addEventListener('input', updateParams);
+            checkBtn.addEventListener('click', checkMatch);
+            resetBtn.addEventListener('click', resetParams);
+            hintBtn.addEventListener('click', showHint);
+            
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            // 初始绘制
+            updateParams();
+        }
+        
+        // 创建关卡按钮
+        function createLevelButtons() {
+            levelsContainer.innerHTML = '';
+            for (let i = 0; i < levels.length; i++) {
+                const levelBtn = document.createElement('div');
+                levelBtn.className = 'level';
+                if (i + 1 === gameState.currentLevel) {
+                    levelBtn.classList.add('active');
+                }
+                if (gameState.completedLevels.includes(i + 1)) {
+                    levelBtn.classList.add('completed');
+                }
+                levelBtn.textContent = i + 1;
+                levelBtn.addEventListener('click', () => {
+                    if (gameState.completedLevels.includes(i + 1) || i === 0 || gameState.completedLevels.includes(i)) {
+                        loadLevel(i + 1);
+                    } else {
+                        alert('请先完成前面的关卡！');
+                    }
+                });
+                levelsContainer.appendChild(levelBtn);
+            }
+        }
+        
+        // 加载关卡
+        function loadLevel(levelNum) {
+            gameState.currentLevel = levelNum;
+            const level = levels[levelNum - 1];
+            
+            // 更新目标参数
+            gameState.targetParams = {
+                a: level.targetA,
+                b: level.targetB,
+                c: level.targetC
+            };
+            gameState.functionType = level.type;
+            
+            // 更新滑块范围基于函数类型
+            updateSliderRanges();
+            
+            // 重置玩家参数到初始值
+            resetParams();
+            
+            // 更新UI
+            currentLevel.textContent = `${levelNum}/${levels.length}`;
+            mathTip.textContent = level.tip;
+            updateFunctionText();
+            
+            // 更新活动关卡按钮
+            document.querySelectorAll('.level').forEach((btn, index) => {
+                btn.classList.remove('active');
+                if (index + 1 === levelNum) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // 绘制图形
+            drawGraph();
+        }
+        
+        // 基于函数类型更新滑块范围
+        function updateSliderRanges() {
+            switch(gameState.functionType) {
+                case 'linear':
+                    sliderA.min = -5; sliderA.max = 5; sliderA.step = 0.1;
+                    sliderB.min = -5; sliderB.max = 5; sliderB.step = 0.1;
+                    sliderC.min = -5; sliderC.max = 5; sliderC.step = 0.1;
+                    break;
+                case 'quadratic':
+                    sliderA.min = -2; sliderA.max = 2; sliderA.step = 0.1;
+                    sliderB.min = -3; sliderB.max = 3; sliderB.step = 0.1;
+                    sliderC.min = -5; sliderC.max = 5; sliderC.step = 0.1;
+                    break;
+                case 'sine':
+                case 'cosine':
+                    sliderA.min = 0; sliderA.max = 3; sliderA.step = 0.1;
+                    sliderB.min = 0.1; sliderB.max = 3; sliderB.step = 0.1;
+                    sliderC.min = -Math.PI; sliderC.max = Math.PI; sliderC.step = 0.1;
+                    break;
+            }
+            
+            // 设置滑块初始值为中间值
+            sliderA.value = (parseFloat(sliderA.min) + parseFloat(sliderA.max)) / 2;
+            sliderB.value = (parseFloat(sliderB.min) + parseFloat(sliderB.max)) / 2;
+            sliderC.value = (parseFloat(sliderC.min) + parseFloat(sliderC.max)) / 2;
+            
+            updateParams();
+        }
+        
+        // 更新参数
+        function updateParams() {
+            gameState.params.a = parseFloat(sliderA.value);
+            gameState.params.b = parseFloat(sliderB.value);
+            gameState.params.c = parseFloat(sliderC.value);
+            
+            valueA.textContent = gameState.params.a.toFixed(2);
+            valueB.textContent = gameState.params.b.toFixed(2);
+            valueC.textContent = gameState.params.c.toFixed(2);
+            
+            updateFunctionText();
+            drawGraph();
+            calculateError();
+        }
+        
+        // 重置参数
+        function resetParams() {
+            // 根据函数类型设置不同的初始值
+            switch(gameState.functionType) {
+                case 'linear':
+                    sliderA.value = 1.0;
+                    sliderB.value = 0.0;
+                    sliderC.value = 0.0;
+                    break;
+                case 'quadratic':
+                    sliderA.value = 0.5;
+                    sliderB.value = 0.0;
+                    sliderC.value = 0.0;
+                    break;
+                case 'sine':
+                case 'cosine':
+                    sliderA.value = 1.0;
+                    sliderB.value = 1.0;
+                    sliderC.value = 0.0;
+                    break;
+            }
+            
+            updateParams();
+        }
+        
+        // 更新函数显示文本
+        function updateFunctionText() {
+            const a = gameState.targetParams.a.toFixed(2);
+            const b = gameState.targetParams.b.toFixed(2);
+            const c = gameState.targetParams.c.toFixed(2);
+            
+            switch(gameState.functionType) {
+                case 'linear':
+                    targetFunctionText.textContent = `${a}x + ${c}`;
+                    playerFunctionText.textContent = `${gameState.params.a.toFixed(2)}x + ${gameState.params.c.toFixed(2)}`;
+                    break;
+                case 'quadratic':
+                    targetFunctionText.textContent = `${a}x² + ${b}x + ${c}`;
+                    playerFunctionText.textContent = `${gameState.params.a.toFixed(2)}x² + ${gameState.params.b.toFixed(2)}x + ${gameState.params.c.toFixed(2)}`;
+                    break;
+                case 'sine':
+                    targetFunctionText.textContent = `${a}·sin(${b}x + ${c})`;
+                    playerFunctionText.textContent = `${gameState.params.a.toFixed(2)}·sin(${gameState.params.b.toFixed(2)}x + ${gameState.params.c.toFixed(2)})`;
+                    break;
+                case 'cosine':
+                    targetFunctionText.textContent = `${a}·cos(${b}x + ${c})`;
+                    playerFunctionText.textContent = `${gameState.params.a.toFixed(2)}·cos(${gameState.params.b.toFixed(2)}x + ${gameState.params.c.toFixed(2)})`;
+                    break;
+            }
+        }
+        
+        // 计算目标函数值
+        function targetFunction(x) {
+            const p = gameState.targetParams;
+            switch(gameState.functionType) {
+                case 'linear':
+                    return p.a * x + p.c;
+                case 'quadratic':
+                    return p.a * x * x + p.b * x + p.c;
+                case 'sine':
+                    return p.a * Math.sin(p.b * x + p.c);
+                case 'cosine':
+                    return p.a * Math.cos(p.b * x + p.c);
+                default:
+                    return 0;
+            }
+        }
+        
+        // 计算玩家函数值
+        function playerFunction(x) {
+            const p = gameState.params;
+            switch(gameState.functionType) {
+                case 'linear':
+                    return p.a * x + p.c;
+                case 'quadratic':
+                    return p.a * x * x + p.b * x + p.c;
+                case 'sine':
+                    return p.a * Math.sin(p.b * x + p.c);
+                case 'cosine':
+                    return p.a * Math.cos(p.b * x + p.c);
+                default:
+                    return 0;
+            }
+        }
+        
+        // 绘制图形
+        function drawGraph() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制坐标轴
+            drawAxes();
+            
+            // 绘制目标函数
+            drawFunction(targetFunction, '#ff6b6b', 3);
+            
+            // 绘制玩家函数
+            drawFunction(playerFunction, '#4fc3f7', 2);
+            
+            // 绘制图例
+            drawLegend();
+        }
+        
+        // 绘制坐标轴
+        function drawAxes() {
+            const width = canvas.width;
+            const height = canvas.height;
+            const originX = width / 2;
+            const originY = height / 2;
+            const scale = 40; // 像素每单位
+            
+            // 绘制网格
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            
+            // 垂直线
+            for (let x = -10; x <= 10; x++) {
+                const pixelX = originX + x * scale;
+                ctx.beginPath();
+                ctx.moveTo(pixelX, 0);
+                ctx.lineTo(pixelX, height);
+                ctx.stroke();
+            }
+            
+            // 水平线
+            for (let y = -5; y <= 5; y++) {
+                const pixelY = originY - y * scale;
+                ctx.beginPath();
+                ctx.moveTo(0, pixelY);
+                ctx.lineTo(width, pixelY);
+                ctx.stroke();
+            }
+            
+            // 绘制坐标轴
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            
+            // X轴
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(width, originY);
+            ctx.stroke();
+            
+            // Y轴
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, height);
+            ctx.stroke();
+            
+            // 绘制刻度
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            
+            // X轴刻度
+            for (let x = -10; x <= 10; x += 2) {
+                if (x === 0) continue;
+                const pixelX = originX + x * scale;
+                ctx.beginPath();
+                ctx.moveTo(pixelX, originY - 5);
+                ctx.lineTo(pixelX, originY + 5);
+                ctx.stroke();
+                ctx.fillText(x.toString(), pixelX, originY + 10);
+            }
+            
+            // Y轴刻度
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let y = -5; y <= 5; y += 1) {
+                if (y === 0) continue;
+                const pixelY = originY - y * scale;
+                ctx.beginPath();
+                ctx.moveTo(originX - 5, pixelY);
+                ctx.lineTo(originX + 5, pixelY);
+                ctx.stroke();
+                ctx.fillText(y.toString(), originX - 10, pixelY);
+            }
+            
+            // 原点标签
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('O', originX + 5, originY + 5);
+            ctx.fillText('x', width - 10, originY + 5);
+            ctx.fillText('y', originX + 5, 10);
+        }
+        
+        // 绘制函数曲线
+        function drawFunction(func, color, lineWidth) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const originX = width / 2;
+            const originY = height / 2;
+            const scale = 40;
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            
+            let isFirstPoint = true;
+            
+            for (let pixelX = 0; pixelX < width; pixelX++) {
+                const x = (pixelX - originX) / scale;
+                let y;
+                
+                try {
+                    y = func(x);
+                } catch (e) {
+                    continue;
+                }
+                
+                // 限制y值在合理范围内
+                if (y < -10 || y > 10) {
+                    if (!isFirstPoint) {
+                        ctx.stroke();
+                        ctx.beginPath();
+                        isFirstPoint = true;
+                    }
+                    continue;
+                }
+                
+                const pixelY = originY - y * scale;
+                
+                if (isFirstPoint) {
+                    ctx.moveTo(pixelX, pixelY);
+                    isFirstPoint = false;
+                } else {
+                    ctx.lineTo(pixelX, pixelY);
+                }
+            }
+            
+            ctx.stroke();
+        }
+        
+        // 绘制图例
+        function drawLegend() {
+            const width = canvas.width;
+            const legendX = width - 150;
+            const legendY = 20;
+            
+            // 背景
+            ctx.fillStyle = 'rgba(30, 40, 100, 0.8)';
+            ctx.fillRect(legendX, legendY, 130, 60);
+            
+            // 目标函数图例
+            ctx.fillStyle = '#ff6b6b';
+            ctx.fillRect(legendX + 10, legendY + 15, 20, 3);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('目标函数', legendX + 40, legendY + 17);
+            
+            // 玩家函数图例
+            ctx.fillStyle = '#4fc3f7';
+            ctx.fillRect(legendX + 10, legendY + 35, 20, 3);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('你的函数', legendX + 40, legendY + 37);
+        }
+        
+        // 计算误差
+        function calculateError() {
+            let error = 0;
+            const samples = 100;
+            
+            for (let i = 0; i <= samples; i++) {
+                const x = -5 + (10 * i) / samples;
+                const targetY = targetFunction(x);
+                const playerY = playerFunction(x);
+                error += Math.pow(targetY - playerY, 2);
+            }
+            
+            error = Math.sqrt(error / samples);
+            
+            // 更新误差显示
+            const displayError = Math.min(error, 10).toFixed(2);
+            errorScore.textContent = displayError;
+            
+            // 更新误差条
+            const errorPercent = Math.min(100, (error / 5) * 100);
+            errorFill.style.width = `${errorPercent}%`;
+            
+            return error;
+        }
+        
+        // 检查匹配
+        function checkMatch() {
+            const error = calculateError();
+            const levelIndex = gameState.currentLevel - 1;
+            
+            // 更新当前关卡的分数
+            gameState.scores[levelIndex] = error;
+            
+            // 检查是否通过关卡
+            if (error < 10) {
+                if (!gameState.completedLevels.includes(gameState.currentLevel)) {
+                    gameState.completedLevels.push(gameState.currentLevel);
+                }
+                
+                // 更新最高分
+                updateHighScore();
+                
+                // 更新关卡按钮
+                createLevelButtons();
+                
+                // 显示成功消息
+                if (error < 1) {
+                    alert(`完美匹配！误差仅为 ${error.toFixed(2)}！`);
+                } else if (error < 3) {
+                    alert(`优秀匹配！误差为 ${error.toFixed(2)}，非常接近！`);
+                } else {
+                    alert(`匹配成功！误差为 ${error.toFixed(2)}，已通过第 ${gameState.currentLevel} 关！`);
+                }
+                
+                // 如果还有下一关，自动加载
+                if (gameState.currentLevel < levels.length) {
+                    setTimeout(() => {
+                        loadLevel(gameState.currentLevel + 1);
+                    }, 1000);
+                }
+            } else {
+                alert(`匹配不成功，误差为 ${error.toFixed(2)}。请继续调整参数，目标是误差小于 10。`);
+            }
+            
+            // 保存游戏状态
+            saveGameState();
+        }
+        
+        // 显示提示
+        function showHint() {
+            const level = levels[gameState.currentLevel - 1];
+            const target = gameState.targetParams;
+            
+            let hint = `目标函数: `;
+            switch(gameState.functionType) {
+                case 'linear':
+                    hint += `f(x) = ${target.a.toFixed(2)}x + ${target.c.toFixed(2)}`;
+                    hint += `\n\n提示: 尝试设置 A 接近 ${target.a.toFixed(2)}，C 接近 ${target.c.toFixed(2)}`;
+                    break;
+                case 'quadratic':
+                    hint += `f(x) = ${target.a.toFixed(2)}x² + ${target.b.toFixed(2)}x + ${target.c.toFixed(2)}`;
+                    hint += `\n\n提示: 尝试设置 A 接近 ${target.a.toFixed(2)}，B 接近 ${target.b.toFixed(2)}，C 接近 ${target.c.toFixed(2)}`;
+                    break;
+                case 'sine':
+                    hint += `f(x) = ${target.a.toFixed(2)}·sin(${target.b.toFixed(2)}x + ${target.c.toFixed(2)})`;
+                    hint += `\n\n提示: 尝试设置 A 接近 ${target.a.toFixed(2)}，B 接近 ${target.b.toFixed(2)}，C 接近 ${target.c.toFixed(2)}`;
+                    break;
+                case 'cosine':
+                    hint += `f(x) = ${target.a.toFixed(2)}·cos(${target.b.toFixed(2)}x + ${target.c.toFixed(2)})`;
+                    hint += `\n\n提示: 尝试设置 A 接近 ${target.a.toFixed(2)}，B 接近 ${target.b.toFixed(2)}，C 接近 ${target.c.toFixed(2)}`;
+                    break;
+            }
+            
+            alert(hint);
+        }
+        
+        // 更新最高分
+        function updateHighScore() {
+            // 计算平均误差（越低越好）
+            const completedScores = gameState.scores.filter((score, index) => 
+                gameState.completedLevels.includes(index + 1)
+            );
+            
+            if (completedScores.length > 0) {
+                const avgError = completedScores.reduce((sum, score) => sum + score, 0) / completedScores.length;
+                gameState.highScore = (100 - Math.min(avgError, 100)).toFixed(1);
+                highScore.textContent = gameState.highScore;
+            }
+        }
+        
+        // 保存游戏状态
+        function saveGameState() {
+            localStorage.setItem('mathModelingGame', JSON.stringify({
+                currentLevel: gameState.currentLevel,
+                scores: gameState.scores,
+                highScore: gameState.highScore,
+                completedLevels: gameState.completedLevels
+            }));
+        }
+        
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
